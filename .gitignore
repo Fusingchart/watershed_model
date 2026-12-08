@@ -7,3 +7,6 @@ data/raw/
 
 # Local execution logs and temporary analysis.
 work/
+
+# Static site build output.
+site/

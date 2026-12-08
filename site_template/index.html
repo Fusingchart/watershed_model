@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sno-King water-quality report</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="data.js"></script>
+</head>
+<body>
+<header>
+  <h1>Sno-King water-quality report</h1>
+  <p id="dataline"></p>
+  <nav>
+    <a href="#week" data-view="week">This week</a>
+    <a href="#limits" data-view="limits">Recent readings over a limit</a>
+    <a href="#sites" data-view="sites">Sites</a>
+    <a href="#checks" data-view="checks">Data checks</a>
+    <a href="#about" data-view="about">About</a>
+  </nav>
+</header>
+
+<main>
+  <section id="view-week" class="view">
+    <p id="freshness" class="freshness"></p>
+
+    <h2>Sites to prioritize</h2>
+    <p class="note" id="prio-rules"></p>
+    <h3>Forecast near or past a limit</h3>
+    <div id="prio-flagged"></div>
+    <h3>Overdue for a visit</h3>
+    <div id="prio-overdue"></div>
+
+    <h2>Forecasts for every site</h2>
+    <p class="note" id="week-explain"></p>
+    <form class="controls" onsubmit="return false">
+      <label>Find a site<input type="search" id="w-search" placeholder="name or code"></label>
+      <label>Show<select id="w-show"><option value="forecast">sites with a forecast</option><option value="flagged">red and yellow sites</option><option value="">all sites</option></select></label>
+    </form>
+    <p id="w-summary"></p>
+    <div class="scroll"><table id="w-table"></table></div>
+    <p class="note"><span class="key red">Red</span> rows have a forecast past a limit. <span class="key yellow">Yellow</span> rows have a forecast inside the limits but at least a <span class="yellow-chance"></span> chance that the reading crosses one. Hover over a value for details. Click a row to see the site’s history.</p>
+  </section>
+
+  <section id="view-limits" class="view">
+    <p id="l-intro"></p>
+    <div class="scroll"><table id="l-table"></table></div>
+    <h2>Limits used</h2>
+    <div id="l-limits"></div>
+    <p class="note" id="l-source"></p>
+  </section>
+
+  <section id="view-sites" class="view">
+    <p>Every site with at least one usable reading. Click a site to see its readings over time.</p>
+    <form class="controls" onsubmit="return false">
+      <label>Find a site<input type="search" id="s-search" placeholder="name or code"></label>
+    </form>
+    <div class="scroll"><table id="s-table"></table></div>
+  </section>
+
+  <section id="view-site" class="view">
+    <p><a href="#sites">← All sites</a></p>
+    <h2 id="site-title" class="title"></h2>
+    <p id="site-line" class="note"></p>
+    <div id="site-forecast"></div>
+    <div id="site-charts"></div>
+    <h2>Latest readings</h2>
+    <div class="scroll"><table id="site-latest"></table></div>
+    <p class="note">Values past a limit are shown in red. A dash means the measurement was not taken or could not be read.</p>
+  </section>
+
+  <section id="view-checks" class="view">
+    <p>These entries were set aside when the report was built, so they are not used in forecasts or charts. Look each one up by its record ID (the Survey123 <code>globalid</code>) and correct it at the source; the next weekly build will pick up the fix.</p>
+    <h2>Records that could not be used</h2>
+    <p class="note">The whole record was skipped.</p>
+    <div class="scroll"><table id="c-rows"></table></div>
+    <h2>Measurements that could not be read</h2>
+    <p class="note">The rest of the record was used; only this value was skipped. Entries that are not numbers are not shown here, to keep free text off this public page.</p>
+    <div class="scroll"><table id="c-cells"></table></div>
+    <h2>Site codes with more than one waterbody name</h2>
+    <p class="note">The same site code was entered with different waterbody names. Either the name was typed differently or the wrong site code was picked. The count is the number of sample dates under each name.</p>
+    <div class="scroll"><table id="c-names"></table></div>
+  </section>
+
+  <section id="view-about" class="view">
+    <h2>What the forecasts are</h2>
+    <p id="a-what"></p>
+    <ul class="defs">
+      <li><b>Forecast</b>: the reading we expect a volunteer to get at the site on the visit date.</li>
+      <li><b>Likely range</b>: the span that should contain about <span class="range-share"></span> actual readings. Wider means less certain.</li>
+      <li><b>Baseline</b>: a simple rule the forecasts are compared against, such as the site’s usual reading for that month.</li>
+    </ul>
+    <h2>How good they were</h2>
+    <p id="a-test"></p>
+    <div class="scroll"><table id="a-table"></table></div>
+    <p class="note" id="a-notes"></p>
+    <h2>Limits</h2>
+    <div id="a-limits"></div>
+    <p class="note" id="a-source"></p>
+    <h2>Caveats</h2>
+    <ul>
+      <li>The forecasting models were trained on readings through 2024 and have not been changed since. They do not learn from new readings, although they do use them as inputs.</li>
+      <li>This is a research prototype. It is not approved for health advisories, beach or stream closures, or any public-health decision.</li>
+      <li>The limits are reference values and have not been confirmed for each stream.</li>
+      <li>A site needs at least two earlier readings, the newest within <span class="max-age"></span> days of the visit, before it can be forecast.</li>
+      <li>Site codes and waterbody names come from volunteer entries; see Data checks for codes that need confirming.</li>
+    </ul>
+  </section>
+</main>
+
+<footer id="footer"></footer>
+<script src="site.js"></script>
+</body>
+</html>
