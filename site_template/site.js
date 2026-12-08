@@ -9,6 +9,9 @@ const FC = {};
 for (const r of D.forecasts) (FC[r.site] ??= {})[r.target] = r;
 const SOURCE = {bacteria:'Bacteria survey', chemistry:'Chemistry survey'};
 const charts = [];
+const TR = {}, TS = D.trend_summary;
+for (const r of D.trends) (TR[r.site] ??= {})[r.measurement] = r;
+let trendCharts = null;
 
 const name = id => SITES[id]?.name || 'Unnamed site';
 const label = t => T[t]?.label ?? D.limits[t]?.label ?? t;
@@ -141,7 +144,8 @@ function renderSite(id){
   const series = D.series[id] || {};
   const shown = KEY.filter(t => series[t]?.length);
   $('site-charts').innerHTML = (typeof Chart === 'undefined' ? '<p class="error note">The charting library could not be loaded (it needs an internet connection), so charts are not shown.</p>' : '') +
-    '<div class="charts">' + shown.map(t => `<div><h3>${esc(label(t))}${T[t].unit ? ` <small class="note">${esc(T[t].unit)}${T[t].log ? '; log scale, zeros shown at 1' : ''}</small>` : ''}</h3><div class="chart"><canvas id="chart-${t}"></canvas></div></div>`).join('') + '</div>';
+    '<div class="charts">' + shown.map(t => `<div><h3>${esc(label(t))}${T[t].unit ? ` <small class="note">${esc(T[t].unit)}${T[t].log ? '; log scale, zeros shown at 1' : ''}</small>` : ''}</h3><div class="chart"><canvas id="chart-${t}"></canvas></div>` +
+      (TR[id]?.[t] ? `<p class="note">Long-term trend: ${esc(lower(trendLine(TR[id][t])))}</p>` : '') + '</div>').join('') + '</div>';
   if (typeof Chart !== 'undefined') {
     const css = getComputedStyle(document.documentElement), c = n => css.getPropertyValue(n).trim();
     const xs = shown.flatMap(t => series[t].map(p => Date.parse(p[0]))), x0 = Math.min(...xs) - 15*864e5, x1 = Math.max(...xs) + 15*864e5;
@@ -200,14 +204,72 @@ function renderAbout(){
     `The likely range is built to hold ${Math.round(10*D.range_level)} in 10 readings; the column shows how often it did.`;
 }
 
+// Trends
+const slopeNum = v => { const a = Math.abs(v); return a >= 10 ? a.toFixed(0) : a >= 1 ? a.toFixed(1) : a.toPrecision(2).replace(/\.?0+$/, ''); };
+const slopeText = (v, m) => `${slopeNum(v)}${TS[m].unit === '%' ? '%' : TS[m].unit ? ` ${TS[m].unit}` : ''}`;
+const signed = (v, m) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${slopeText(v, m)}`;
+const lower = s => s[0].toLowerCase() + s.slice(1);
+function trendLine(r){
+  const years = `${r.first}–${r.last}`;
+  if (r.trend === 'no clear trend') return `No clear trend, ${years}`;
+  const dir = r.trend === 'up' ? 'Up' : 'Down';
+  return r.slope ? `${dir} about ${slopeText(r.slope, r.measurement)} per year, ${years}` : `${dir}, by too little per year to put a number on, ${years}`;
+}
+
+function renderTrends(){
+  const R = D.trend_rules, first = Math.min(...D.trends.map(r => r.first)), last = Math.max(...D.trends.map(r => r.last));
+  $('t-intro').textContent = `Have readings changed over the years? This page looks at the sites with long records, ${first} to ${last}, one site and measurement at a time.`;
+  $('t-summary').innerHTML = Object.entries(TS).map(([m, s]) => {
+    const flat = s.sites - s.slope_up - s.slope_down;
+    const clear = s.clear_up + s.clear_down ? `Clear trends at ${plural(s.clear_up + s.clear_down, 'site')}: ${s.clear_up} up, ${s.clear_down} down.` : 'No site shows a clear trend.';
+    let drift = `Counting every tested site, readings drifted up at ${s.slope_up} and down at ${s.slope_down}${flat ? `, with no change at ${flat}` : ''}; ` +
+      (s.median_slope ? `the typical change was ${signed(s.median_slope, m)} per year.` : 'the typical site showed no change.');
+    if (s.sign_p != null && s.sign_p < .05) drift += ` That many more sites going ${s.slope_up > s.slope_down ? 'up than down' : 'down than up'} is unlikely to be chance, although nearby sites share the same weather.`;
+    return `<p><b>${esc(s.label)}</b>: ${plural(s.sites, 'site')} tested. ${clear} ${drift}</p>`;
+  }).join('');
+  table('t-table', '<th>Site</th><th>Measurement</th><th>Years</th><th class="n">Change per year</th><th>Direction</th>',
+    D.trends.filter(r => r.trend !== 'no clear trend').map(r => `<tr data-site="${esc(r.site)}">${siteCell(r.site)}<td>${esc(TS[r.measurement].label)}</td><td>${r.first}–${r.last}</td>` +
+      `<td class="n">${r.slope ? signed(r.slope, r.measurement) : 'too small to measure'}</td><td>${r.trend}</td></tr>`), 'No site shows a clear trend.');
+  $('t-yearly-note').textContent = 'Share of readings past the reference limit each year, at the sites tested for trends. Only complete years are shown. ' +
+    'These shares also depend on how many visits fell in summer each year and on which sites were sampled, so read them as context, not as trends.';
+  const phrase = m => { const l = D.limits[m]; return `${l.max != null ? `over ${l.max}` : `under ${l.min}`}${unit(m)}`; };
+  $('t-charts').innerHTML = (typeof Chart === 'undefined' ? '<p class="error note">The charting library could not be loaded (it needs an internet connection), so charts are not shown.</p>' : '') +
+    Object.keys(D.trend_yearly).map(m => `<div><h3>${esc(label(m))} ${esc(phrase(m))}</h3><div class="chart"><canvas id="tchart-${m}"></canvas></div></div>`).join('');
+  const skewed = Object.values(TS).filter(s => s.unit === '%').map(s => s.label.replace(/ \(.*/, '').replace(/^(?!E\. )./, c => c.toLowerCase()));
+  $('t-how').innerHTML = [
+    `A trend is called clear only when it is unlikely to be chance even after allowing for all ${R.tests} site-and-measurement combinations tested together (an adjusted q-value below ${R.clear_q}). “No clear trend” does not mean nothing changed: the record may be too short or too noisy to tell.`,
+    `A site is tested only if it has readings in at least ${R.min_years} different years spanning at least ${R.min_span} years, and at least ${R.min_seasons} seasons that were each sampled in ${R.min_season_years} or more years. Readings are reduced to one value per season and year, so a heavily sampled year does not count more, and each season is compared only with the same season in other years.`,
+    `Changes in ${skewed.slice(0, -1).join(', ')} and ${skewed.at(-1)} are given in percent per year, because these readings vary over a very wide range.`,
+    `E. coli sample volumes grew from 1 mL to 2–3 mL over the years, which turns many former zero counts into small numbers. To avoid a false rise, E. coli readings below ${Math.round(R.ecoli_detection)} per 100 mL (one colony on a 1 mL plate) are all treated as below detection.`,
+    'A trend says that readings changed, not why. Development, restoration, beaver activity or a moved sampling spot can each cause one.',
+    'Sample times are mostly not recorded. A shift toward afternoon visits would raise temperature and lower oxygen readings without any real change in the stream.',
+    'Some site codes were entered under more than one waterbody name (see Data checks), so a few site histories may combine different places.'
+  ].map(s => `<li>${esc(s)}</li>`).join('');
+}
+
+function renderTrendCharts(){
+  // Drawn on first view: a chart created inside a hidden section has no size.
+  if (trendCharts || typeof Chart === 'undefined') return;
+  const css = getComputedStyle(document.documentElement), c = n => css.getPropertyValue(n).trim();
+  trendCharts = Object.entries(D.trend_yearly).map(([m, rows]) => new Chart($(`tchart-${m}`), {
+    type:'line', data:{labels:rows.map(r => r.year), datasets:[{label:'Share past the limit', data:rows.map(r => r.share == null ? null : 100*r.share),
+      borderColor:c('--ink'), backgroundColor:c('--ink'), pointRadius:3, borderWidth:1.5}]},
+    options:{responsive:true, maintainAspectRatio:false, animation:false,
+      scales:{x:{grid:{display:false}, border:{color:c('--ink')}, ticks:{color:c('--soft')}},
+              y:{min:0, grace:'10%', grid:{color:c('--faint')}, border:{display:false}, ticks:{color:c('--soft'), callback:v => `${v}%`}}},
+      plugins:{legend:{display:false}, tooltip:{callbacks:{label:i => { const r = rows[i.dataIndex]; return `${Math.round(100*r.share)}% of ${plural(r.readings, 'reading')} at ${plural(r.sites, 'site')}`; }}}}}
+  }));
+}
+
 // Navigation
 function show(){
   const hash = decodeURIComponent(location.hash.slice(1)), [view, id] = hash.startsWith('site/') ? ['site', hash.slice(5)] :
-    [['limits', 'sites', 'checks', 'about'].includes(hash) ? hash : 'week'];
+    [['limits', 'sites', 'trends', 'checks', 'about'].includes(hash) ? hash : 'week'];
   const tab = view === 'site' ? 'sites' : view;
   document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.dataset.view === tab));
   document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === `view-${view}`));
   if (view === 'site') renderSite(id);
+  if (view === 'trends') renderTrendCharts();
   window.scrollTo(0, 0);
 }
 window.addEventListener('hashchange', show);
@@ -225,4 +287,4 @@ document.querySelectorAll('.yellow-chance').forEach(e => e.textContent = `${Math
 document.querySelectorAll('.range-share').forEach(e => e.textContent = `${Math.round(10*D.range_level)} in 10`);
 document.querySelectorAll('.max-age').forEach(e => e.textContent = D.max_age_days);
 if (!D.forecasts.some(r => r.ok)) $('w-show').value = '';
-renderFreshness(); renderPriorities(); renderWeek(); renderLimitTables(); renderOverLimit(); renderSites(); renderChecks(); renderAbout(); show();
+renderFreshness(); renderPriorities(); renderWeek(); renderLimitTables(); renderOverLimit(); renderSites(); renderTrends(); renderChecks(); renderAbout(); show();

@@ -16,6 +16,7 @@
     <a href="#week" data-view="week">This week</a>
     <a href="#limits" data-view="limits">Recent readings over a limit</a>
     <a href="#sites" data-view="sites">Sites</a>
+    <a href="#trends" data-view="trends">Trends</a>
     <a href="#checks" data-view="checks">Data checks</a>
     <a href="#about" data-view="about">About</a>
   </nav>
@@ -68,6 +69,20 @@
     <h2>Latest readings</h2>
     <div class="scroll"><table id="site-latest"></table></div>
     <p class="note">Values past a limit are shown in red. A dash means the measurement was not taken or could not be read.</p>
+  </section>
+
+  <section id="view-trends" class="view">
+    <p id="t-intro"></p>
+    <h2>By measurement</h2>
+    <div id="t-summary"></div>
+    <h2>Sites with a clear trend</h2>
+    <p class="note">Change per year is the typical yearly change over the years shown. Click a row to see the site’s readings.</p>
+    <div class="scroll"><table id="t-table"></table></div>
+    <h2>Year by year at long-record sites</h2>
+    <p class="note" id="t-yearly-note"></p>
+    <div class="charts" id="t-charts"></div>
+    <h2>How to read this</h2>
+    <ul id="t-how"></ul>
   </section>
 
   <section id="view-checks" class="view">

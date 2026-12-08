@@ -59,6 +59,9 @@ class BuildTests(unittest.TestCase):
                 row(5, '7654321', '6/1/2025', name='Other Creek', water_temperature='14'),
                 {**row(6, f'{MARK}-site', '2/1/2026'), 'globalid':f'{MARK}-gid'},
                 row(7, '1234567', '2/9/2026', extra=f'{MARK}-shifted')]
+        # A long record warming steadily in winter, spring and summer: enough years and seasons for a trend test.
+        chem += [row(100+3*i+k, '5550001', f'{m}/15/{2019+i}', name='Long Creek', water_temperature=str(4*k+4+.3*i))
+                 for i in range(7) for k, m in enumerate([1, 4, 7])] + [row(130, '5550001', '3/1/2026', name='Long Creek', water_temperature='10.5')]
         bact = [row(11, '1234567', '1/5/2026', Average_e_coli='50'), row(12, '1234567', '2/2/2026', Average_e_coli='400'),
                 row(13, '1234567', '3/2/2026', Average_e_coli='120')]
         write_export(d/'b.csv', BACTERIA, 'bacteria', bact); write_export(d/'c.csv', CHEMISTRY, 'chemistry', chem)
@@ -91,6 +94,14 @@ class BuildTests(unittest.TestCase):
         self.assertEqual(sorted((c['target'], c['value'], c['globalid'][-2:]) for c in d['invalid']), [('Water temperature', None, '4}'), ('pH', '20', '3}')])
         self.assertEqual(sorted(r['globalid'] for r in d['excluded']), ['', '{00000000-0000-4000-8000-000000000007}'])
         for r in d['forecasts']: self.assertTrue(r['ok'] or r['reason'])
+
+    def test_trends(self):
+        d = self.data
+        self.assertEqual([(r['site'], r['measurement'], r['first'], r['last'], r['trend']) for r in d['trends']],
+                         [('5550001', 'water_temperature', 2019, 2026, 'up')])
+        self.assertEqual(list(d['trend_summary']), ['water_temperature'])
+        # The snapshot is in April, so 2026 is a part year and stays off the year-by-year chart.
+        self.assertEqual([y['year'] for y in d['trend_yearly']['water_temperature']], list(range(2019, 2026)))
 
 
 class SelectionTests(unittest.TestCase):

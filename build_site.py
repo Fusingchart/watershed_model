@@ -1,4 +1,5 @@
-"""Build the public static report: the forecast for one issue date plus recent readings, site histories and data checks.
+"""Build the public static report: the forecast for one issue date plus recent readings, long-term trends, site histories
+and data checks.
 
 Privacy invariant: the output holds only site codes, waterbody names, dates, measurement values, numbers derived
 from them and record `globalid`s. Everything is taken from `load_data` outputs and `Forecaster` rows, never raw rows.
@@ -13,10 +14,12 @@ import pandas as pd
 from multitarget_data import ROOT, TARGETS, LEAD_DAYS, RESULT_DELAY_DAYS, MAX_AGE_DAYS, load_data
 from app import Forecaster, UNITS
 import intervals
+import trends
 
 TEMPLATE = ROOT/'site_template'
 KEY = ['water_temperature', 'dissolved_oxygen', 'ph', 'ecoli']
 ACTIVE_DAYS, OVERDUE_DAYS, RECENT_DAYS, LATEST_READINGS = 365, 60, 90, 10
+YEARLY = ['water_temperature', 'dissolved_oxygen', 'ecoli']
 BASELINE_TEXT = {'site_seasonal':'the site’s usual reading for that month', 'last_observation':'the site’s last reading',
                  'site_median':'the site’s middle reading', 'global_median':'the middle reading across all sites'}
 REASON_TEXT = {'nonempty_extra_columns':'values in unnamed extra columns', 'invalid_site_identifier':'site code is missing or is not 7–12 digits',
@@ -102,6 +105,31 @@ def checks(excluded, invalid, globalids):
     return sorted(rows, key=key), sorted(cells, key=key)
 
 
+def trend_data(data, snapshot):
+    """Site trends, per-measurement summaries and yearly shares over a limit, without the comparison-only variants.
+
+    Slope units: '%' for skewed measurements, otherwise the measurement's unit (saturation changes in points).
+    Yearly shares cover complete years only: a trend year runs December to November, so a part year would over-weight
+    the seasons it has.
+    """
+    snapshot = pd.Timestamp(snapshot)
+    last_full = snapshot.year if snapshot >= pd.Timestamp(snapshot.year, 11, 30) else snapshot.year-1
+    sites, anomalies = trends.trends(data)
+    summary, yearly = trends.network(sites, anomalies)
+    order = [m for m in dict.fromkeys([*KEY, *trends.VARIANTS]) if m in summary and not summary[m]['comparison_only']]
+    unit = lambda m: '%' if summary[m]['slope_unit'].startswith('%') else 'points' if m == 'oxygen_saturation' else UNITS.get(m, '')
+    rank = {m:i for i, m in enumerate(order)}
+    tested = sites[sites.measurement.isin(order)].sort_values(['measurement', 'site'], key=lambda c: c.map(rank) if c.name == 'measurement' else c)
+    rows = [{'site':r.site, 'measurement':r.measurement, 'first':int(r.first_year), 'last':int(r.last_year), 'slope':num(r.slope_per_year), 'trend':r.trend}
+            for r in tested.itertuples()]
+    out = {m:{'label':summary[m]['label'], 'unit':unit(m), 'sites':summary[m]['sites'], 'clear_up':summary[m]['clear_up'],
+              'clear_down':summary[m]['clear_down'], 'slope_up':summary[m]['slope_up'], 'slope_down':summary[m]['slope_down'],
+              'median_slope':num(summary[m]['median_slope_per_year']), 'sign_p':num(summary[m]['direction_sign_test_p'])} for m in order}
+    years = {m:[{'year':int(r.year), 'share':num(r.share_over_limit), 'readings':int(r.readings), 'sites':int(r.sites)}
+                for r in yearly[yearly.measurement.eq(m) & yearly.year.le(last_full)].sort_values('year').itertuples()] for m in YEARLY if m in out}
+    return rows, out, years, len(tested)
+
+
 def build(bacteria, chemistry, snapshot, as_of, output):
     as_of = pd.Timestamp(as_of).normalize(); visit = as_of+pd.Timedelta(days=LEAD_DAYS)
     f = Forecaster(bacteria, chemistry, snapshot)
@@ -134,6 +162,7 @@ def build(bacteria, chemistry, snapshot, as_of, output):
               for s, sg in data[data.target.isin(KEY)].groupby('site')}
     recent = over_limit(data, f.limits, as_of)
     bad_rows, bad_cells = checks(excluded, invalid, globalids)
+    trend_rows, trend_summary, trend_yearly, trend_tests = trend_data(data, snapshot)
     targets = []
     for t in KEY:
         r = f.evaluation[t]['2025']
@@ -160,6 +189,10 @@ def build(bacteria, chemistry, snapshot, as_of, output):
         'overdue':[{'site':s, 'days':n} for s, n in overdue(last_samples(data, as_of), as_of)],
         'over_limit':[{'site':r.site, 'date':day(r.date), 'target':r.target, 'value':num(r.value)} for r in recent.itertuples()],
         'excluded':bad_rows, 'invalid':bad_cells, 'name_conflicts':name_conflicts(data),
+        'trend_rules':{'min_years':trends.MIN_YEARS, 'min_span':trends.MIN_SPAN, 'min_seasons':trends.MIN_SEASONS,
+                       'min_season_years':trends.MIN_SEASON_YEARS, 'clear_q':trends.CLEAR_Q, 'tests':trend_tests,
+                       'ecoli_detection':num(trends.VARIANTS['ecoli'][1])},
+        'trend_summary':trend_summary, 'trend_yearly':trend_yearly, 'trends':trend_rows,
         'series':series}
     output = Path(output); output.mkdir(parents=True, exist_ok=True)
     for p in sorted(TEMPLATE.iterdir()): shutil.copyfile(p, output/p.name)
