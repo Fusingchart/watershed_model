@@ -1,8 +1,9 @@
-"""Build the public static report: the forecast for one issue date plus recent readings, long-term trends, site histories
-and data checks.
+"""Build the public static report: the forecast for one issue date plus recent readings, long-term trends, a site map,
+site histories and data checks.
 
 Privacy invariant: the output holds only site codes, waterbody names, dates, measurement values, numbers derived
-from them and record `globalid`s. Everything is taken from `load_data` outputs and `Forecaster` rows, never raw rows.
+from them, record `globalid`s and per-site sampling locations. Everything is taken from `load_data` outputs and
+`Forecaster` rows; the only raw columns read are `RAW_COLUMNS`, and coordinates leave only as parsed numbers.
 """
 from pathlib import Path
 import argparse
@@ -20,6 +21,9 @@ TEMPLATE = ROOT/'site_template'
 KEY = ['water_temperature', 'dissolved_oxygen', 'ph', 'ecoli']
 ACTIVE_DAYS, OVERDUE_DAYS, RECENT_DAYS, LATEST_READINGS = 365, 60, 90, 10
 YEARLY = ['water_temperature', 'dissolved_oxygen', 'ecoli']
+RAW_COLUMNS = {'globalid', 'gww_site_code_double', 'longitude', 'latitude'}
+# Sampling sites lie in western Washington; anything outside is a typo or an unset (0, 0) location.
+LAT_RANGE, LON_RANGE = (46, 49.5), (-124, -120)
 BASELINE_TEXT = {'site_seasonal':'the site’s usual reading for that month', 'last_observation':'the site’s last reading',
                  'site_median':'the site’s middle reading', 'global_median':'the middle reading across all sites'}
 REASON_TEXT = {'nonempty_extra_columns':'values in unnamed extra columns', 'invalid_site_identifier':'site code is missing or is not 7–12 digits',
@@ -130,13 +134,34 @@ def trend_data(data, snapshot):
     return rows, out, years, len(tested)
 
 
-def build(bacteria, chemistry, snapshot, as_of, output):
+def locations(points):
+    """Site -> [lat, lon]: the median of the site's coordinates, ignoring blanks, zeros and points outside the region.
+
+    `points` has site, longitude and latitude columns as text; only parsed numbers reach the output.
+    """
+    lon, lat = (pd.to_numeric(points[c], errors='coerce') for c in ('longitude', 'latitude'))
+    ok = lat.between(*LAT_RANGE) & lon.between(*LON_RANGE)
+    med = pd.DataFrame({'site':points.site, 'lat':lat, 'lon':lon})[ok].groupby('site')[['lat', 'lon']].median()
+    return {s: [round(float(r.lat), 5), round(float(r.lon), 5)] for s, r in med.iterrows()}
+
+
+def long_date(d):
+    d = pd.Timestamp(d)
+    return f'{d:%B} {d.day}, {d.year}'
+
+
+def build(bacteria, chemistry, snapshot, as_of, output, built_at, demo=False):
+    """`built_at` is the UTC build time shown in the footer; it is an input so rebuilds stay byte-identical."""
     as_of = pd.Timestamp(as_of).normalize(); visit = as_of+pd.Timedelta(days=LEAD_DAYS)
     f = Forecaster(bacteria, chemistry, snapshot)
     data, excluded, invalid, _ = load_data(bacteria, chemistry, snapshot)
-    # Only the globalid column is read here, to name the records whose cells failed to parse.
-    globalids = {s: dict(zip(range(2, 10**9), pd.read_csv(p, usecols=['globalid'], dtype=str).globalid.fillna('')))
-                 for s, p in [('bacteria', bacteria), ('chemistry', chemistry)]}
+    # Only these raw columns are read: globalids name the records whose cells failed to parse, and coordinates of the
+    # records load_data kept place the sites on the map.
+    raw = {s: pd.read_csv(p, usecols=lambda c: c in RAW_COLUMNS, dtype=str).fillna('') for s, p in [('bacteria', bacteria), ('chemistry', chemistry)]}
+    globalids = {s: dict(zip(r.index+2, r.globalid)) for s, r in raw.items()}
+    kept = [r[~(r.index+2).isin(excluded.csv_line[excluded.source.eq(s)])].rename(columns={'gww_site_code_double':'site'})
+            for s, r in raw.items() if {'longitude', 'latitude'} <= set(r)]
+    where = locations(pd.concat(kept)[lambda d: d.site.isin(set(data.site))]) if kept else {}
     rows = [r for r in f.rows(visit) if r['target'] in KEY]
     name = lambda s: f.names.get(s, '')
 
@@ -173,7 +198,8 @@ def build(bacteria, chemistry, snapshot, as_of, output):
                         'tested':r['counts']['test'], 'coverage':num(f.ranges.get(t, {}).get('coverage_2025_to_april_2026', {}).get('all'))})
 
     site_data = {
-        'as_of':day(as_of), 'visit':day(visit), 'snapshot':day(snapshot), 'lead_days':LEAD_DAYS, 'delay_days':RESULT_DELAY_DAYS,
+        'as_of':day(as_of), 'visit':day(visit), 'snapshot':day(snapshot), 'built_at':f'{built_at:%Y-%m-%d %H:%M}',
+        'lead_days':LEAD_DAYS, 'delay_days':RESULT_DELAY_DAYS,
         'max_age_days':MAX_AGE_DAYS, 'active_days':ACTIVE_DAYS, 'overdue_days':OVERDUE_DAYS, 'recent_days':RECENT_DAYS,
         'latest_readings':LATEST_READINGS, 'newest':day(newest) if pd.notna(newest) else None,
         'newest_age':int((as_of-newest).days) if pd.notna(newest) else None,
@@ -193,9 +219,15 @@ def build(bacteria, chemistry, snapshot, as_of, output):
                        'min_season_years':trends.MIN_SEASON_YEARS, 'clear_q':trends.CLEAR_Q, 'tests':trend_tests,
                        'ecoli_detection':num(trends.VARIANTS['ecoli'][1])},
         'trend_summary':trend_summary, 'trend_yearly':trend_yearly, 'trends':trend_rows,
-        'series':series}
+        'series':series,
+        **({'locations':where} if where else {})}
     output = Path(output); output.mkdir(parents=True, exist_ok=True)
     for p in sorted(TEMPLATE.iterdir()): shutil.copyfile(p, output/p.name)
+    banner = (f'<div class="demo">Demonstration built from the {long_date(snapshot)} data export. '
+              f'Forecasts are shown as of {long_date(as_of)}.</div>') if demo else ''
+    page = (TEMPLATE/'index.html').read_text()
+    (output/'index.html').write_text(page.replace('<!--robots-->', '<meta name="robots" content="noindex">' if demo else '')
+                                         .replace('<!--banner-->', banner))
     (output/'data.js').write_text(dump(site_data))
     return site_data
 
@@ -217,8 +249,12 @@ def main():
     ap.add_argument('--snapshot-date', default='2026-04-13')
     ap.add_argument('--as-of', default=str(dt.date.today()), help='forecast issue date; the visit date is seven days later')
     ap.add_argument('--output', default=str(ROOT/'site'))
+    ap.add_argument('--built-at', default=None, help='build time shown in the footer (UTC unless it names a zone); default now')
+    ap.add_argument('--demo', action='store_true', help='mark every page as a demonstration and ask search engines not to index it')
     a = ap.parse_args()
-    d = build(a.bacteria, a.chemistry, a.snapshot_date, a.as_of, a.output)
+    built = pd.Timestamp(a.built_at) if a.built_at else pd.Timestamp.now(tz='UTC')
+    built = built.tz_localize('UTC') if built.tzinfo is None else built.tz_convert('UTC')
+    d = build(a.bacteria, a.chemistry, a.snapshot_date, a.as_of, a.output, built, a.demo)
     ok = sum(r['ok'] for r in d['forecasts'])
     print(f'Wrote {a.output}: {ok} forecasts for visits on {d["visit"]}, newest sample {d["newest"]}, '
           f'{len(d["flagged"])} red or yellow, {len(d["overdue"])} overdue, {len(d["over_limit"])} recent readings over a limit.')

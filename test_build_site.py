@@ -30,13 +30,13 @@ MARK = 'PRIVATE'
 def write_export(path, header, source, rows):
     """Every column the pipeline may not publish holds a unique marker; measurement columns are blank unless given."""
     cols = header.split(',')
-    keep = {'globalid', 'waterbody', 'gww_site_code_double', 'sample_date_time'} | {s['column'] for s in TARGETS.values() if s['source'] == source}
+    keep = {'globalid', 'waterbody', 'gww_site_code_double', 'sample_date_time', 'longitude', 'latitude'} | {s['column'] for s in TARGETS.values() if s['source'] == source}
     with open(path, 'w', newline='', encoding='utf-8-sig') as fh:
         w = csv.writer(fh); w.writerow(cols)
         for i, r in enumerate(rows):
             def value(j, c):
                 if c in r: return r[c]
-                if not c: return r.get('extra', '') if j == len(cols)-1 else ''
+                if not c: return r.get('extra', '') if j == cols.index('') else ''
                 if c == 'CreationDate': return f'4/13/2026 {MARK}-{source}-{i}-created'
                 if c in {'Record_Submited_by', 'Creator', 'Editor'}: return f'{MARK}.{source}.{i}.{c}@example.org'
                 return '' if c in keep else f'{MARK}-{source}-{i}-{c}'
@@ -65,9 +65,18 @@ class BuildTests(unittest.TestCase):
         bact = [row(11, '1234567', '1/5/2026', Average_e_coli='50'), row(12, '1234567', '2/2/2026', Average_e_coli='400'),
                 row(13, '1234567', '3/2/2026', Average_e_coli='120')]
         write_export(d/'b.csv', BACTERIA, 'bacteria', bact); write_export(d/'c.csv', CHEMISTRY, 'chemistry', chem)
-        cls.site = d/'site'
-        cls.data = build(d/'b.csv', d/'c.csv', '2026-04-13', '2026-03-20', cls.site)
-        cls.again = build(d/'b.csv', d/'c.csv', '2026-04-13', '2026-03-20', d/'again')
+        # The live feed appends point coordinates. A blank, a (0, 0), an out-of-region point and two excluded records
+        # (rows 6 and 7) must not move any site; the rest give medians of (47.71, -122.31) and (47.8, -122.2).
+        chem_xy = [('47.70', '-122.30'), ('47.72', '-122.32'), ('0', '0'), ('', ''), ('40.0', '-100.0'), ('47.5', '-122.0'), ('48.5', '-121.0')]
+        chem_xy += [('47.8', '-122.2')]*(len(chem)-len(chem_xy))
+        xy = lambda rows, pts: [{**r, 'latitude':lat, 'longitude':lon} for r, (lat, lon) in zip(rows, pts)]
+        write_export(d/'b2.csv', BACTERIA+',longitude,latitude', 'bacteria', xy(bact, [('47.71', '-122.31'), ('', ''), ('', '')]))
+        write_export(d/'c2.csv', CHEMISTRY+',longitude,latitude', 'chemistry', xy(chem, chem_xy))
+        built = pd.Timestamp('2026-03-20 15:04', tz='UTC')
+        cls.site, cls.mapped = d/'site', d/'mapped'
+        cls.data = build(d/'b.csv', d/'c.csv', '2026-04-13', '2026-03-20', cls.site, built)
+        cls.again = build(d/'b.csv', d/'c.csv', '2026-04-13', '2026-03-20', d/'again', built)
+        cls.map_data = build(d/'b2.csv', d/'c2.csv', '2026-04-13', '2026-03-20', cls.mapped, built, demo=True)
 
     @classmethod
     def tearDownClass(cls):
@@ -75,11 +84,12 @@ class BuildTests(unittest.TestCase):
 
     def test_markers_reach_the_build_inputs_but_no_output(self):
         self.assertIn(MARK, (Path(self.tmp.name)/'c.csv').read_text())
-        files = list(self.site.iterdir())
-        self.assertEqual({p.name for p in files}, {'index.html', 'style.css', 'site.js', 'data.js'})
-        for p in files:
-            text = p.read_text()
-            self.assertNotIn(MARK, text, p.name); self.assertNotIn('example.org', text, p.name)
+        for site in (self.site, self.mapped):
+            files = list(site.iterdir())
+            self.assertEqual({p.name for p in files}, {'index.html', 'style.css', 'site.js', 'data.js'})
+            for p in files:
+                text = p.read_text()
+                self.assertNotIn(MARK, text, p.name); self.assertNotIn('example.org', text, p.name)
 
     def test_rebuild_is_identical(self):
         self.assertEqual((self.site/'data.js').read_text(), (Path(self.tmp.name)/'again/data.js').read_text())
@@ -102,6 +112,18 @@ class BuildTests(unittest.TestCase):
         self.assertEqual(list(d['trend_summary']), ['water_temperature'])
         # The snapshot is in April, so 2026 is a part year and stays off the year-by-year chart.
         self.assertEqual([y['year'] for y in d['trend_yearly']['water_temperature']], list(range(2019, 2026)))
+
+    def test_locations_need_coordinates_and_ignore_bad_points(self):
+        self.assertNotIn('locations', self.data)
+        self.assertNotIn('"locations"', (self.site/'data.js').read_text())
+        self.assertEqual(self.map_data['locations'], {'1234567':[47.71, -122.31], '5550001':[47.8, -122.2]})
+
+    def test_demo_banner_noindex_and_build_time(self):
+        plain, demo = (self.site/'index.html').read_text(), (self.mapped/'index.html').read_text()
+        self.assertNotIn('noindex', plain); self.assertNotIn('class="demo"', plain); self.assertNotIn('<!--', plain)
+        self.assertIn('<meta name="robots" content="noindex">', demo)
+        self.assertIn('<div class="demo">Demonstration built from the April 13, 2026 data export. Forecasts are shown as of March 20, 2026.</div>', demo)
+        self.assertEqual(self.data['built_at'], '2026-03-20 15:04')
 
 
 class SelectionTests(unittest.TestCase):

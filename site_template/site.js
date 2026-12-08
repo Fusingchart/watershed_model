@@ -90,7 +90,7 @@ function renderWeek(){
 
 // Recent readings over a limit
 function renderLimitTables(){
-  const rows = Object.entries(D.limits).map(([t, l]) => `<tr><td>${esc(l.label)}</td><td>${esc(l.text)}</td><td><small>${esc(l.basis)}</small></td></tr>`);
+  const rows = Object.entries(D.limits).map(([t, l]) => `<tr><td>${esc(l.label)}</td><td>${esc(l.text)}</td><td class="wrap"><small>${esc(l.basis)}</small></td></tr>`);
   for (const el of ['l-limits', 'a-limits']) {
     $(el).innerHTML = `<div class="scroll short"><table id="${el}-t"></table></div>`;
     table(`${el}-t`, '<th>Measurement</th><th>Acceptable</th><th>Basis</th>', rows, '');
@@ -139,7 +139,7 @@ function renderSite(id){
   $('site-forecast').innerHTML = `<h2>Forecast for ${longDate(D.visit)}</h2><div class="scroll short"><table id="site-fc"></table></div>`;
   table('site-fc', '<th>Measurement</th><th class="n">Forecast</th><th class="n">Likely range</th><th></th>', fc.map(r =>
     `<tr class="${r.level || ''}"><td>${esc(label(r.target))}</td><td class="n${r.level ? ` lim-${r.level}` : ''}">${r.ok ? fmt(r.value, r.target) + esc(unit(r.target)) : '–'}</td>` +
-    `<td class="n">${r.ok ? range(r, r.target) : ''}</td><td class="na">${esc(r.ok ? why(r) : r.reason)}</td></tr>`), 'No forecast for this site.');
+    `<td class="n">${r.ok ? range(r, r.target) : ''}</td><td class="na wrap">${esc(r.ok ? why(r) : r.reason)}</td></tr>`), 'No forecast for this site.');
 
   const series = D.series[id] || {};
   const shown = KEY.filter(t => series[t]?.length);
@@ -181,10 +181,10 @@ function renderSite(id){
 // Data checks
 function renderChecks(){
   table('c-rows', '<th>Survey</th><th class="n">Export row</th><th>Record ID</th><th>Problem</th>', D.excluded.map(r =>
-    `<tr><td>${SOURCE[r.source]}</td><td class="n">${r.line}</td><td class="id">${esc(r.globalid) || '<span class="na">unreadable</span>'}</td><td>${esc(r.reason)}</td></tr>`), 'None.');
+    `<tr><td>${SOURCE[r.source]}</td><td class="n">${r.line}</td><td class="id">${esc(r.globalid) || '<span class="na">unreadable</span>'}</td><td class="wrap">${esc(r.reason)}</td></tr>`), 'None.');
   table('c-cells', '<th>Survey</th><th class="n">Export row</th><th>Record ID</th><th>Measurement</th><th class="n">Value entered</th><th>Problem</th>', D.invalid.map(r =>
     `<tr><td>${SOURCE[r.source]}</td><td class="n">${r.line}</td><td class="id">${esc(r.globalid) || '<span class="na">unreadable</span>'}</td><td>${esc(r.target)}</td>` +
-    `<td class="n">${r.value == null ? '<span class="na">text, not shown</span>' : esc(r.value)}</td><td>${esc(r.reason)}</td></tr>`), 'None.');
+    `<td class="n">${r.value == null ? '<span class="na">text, not shown</span>' : esc(r.value)}</td><td class="wrap">${esc(r.reason)}</td></tr>`), 'None.');
   table('c-names', '<th>Site code</th><th>Names entered</th>', D.name_conflicts.map(r =>
     `<tr data-site="${esc(r.site)}"><td>${esc(r.site)}</td><td>${r.names.map(([n, c]) => `${esc(n)} <span class="na">(${c})</span>`).join('<br>')}</td></tr>`), 'None.');
 }
@@ -198,7 +198,7 @@ function renderAbout(){
   const compared = t => t.status === 'positive_signal' ? `Errors ${Math.round(t.improvement)}% smaller than ${t.baseline}`
     : t.status === 'baseline_selected' ? `Uses ${t.baseline}; the model did not do better` : `No clear gain over ${t.baseline}`;
   table('a-table', '<th>Measurement</th><th>Compared with the baseline</th><th class="n">Typical miss</th><th class="n">Baseline’s typical miss</th><th class="n">Readings inside likely range</th><th class="n">Readings tested</th>',
-    D.targets.map(t => `<tr><td><b>${esc(t.label)}</b></td><td>${esc(compared(t))}${t.log ? '*' : ''}</td><td class="n">${fmt(t.miss, t.id)}${esc(unit(t.id))}</td>` +
+    D.targets.map(t => `<tr><td><b>${esc(t.label)}</b></td><td class="wrap">${esc(compared(t))}${t.log ? '*' : ''}</td><td class="n">${fmt(t.miss, t.id)}${esc(unit(t.id))}</td>` +
       `<td class="n">${fmt(t.baseline_miss, t.id)}${esc(unit(t.id))}</td><td class="n">${t.coverage == null ? '–' : Math.round(100*t.coverage) + '%'}</td><td class="n">${t.tested.toLocaleString()}</td></tr>`), '');
   $('a-notes').textContent = `* E. coli errors are compared by ratio rather than difference (on a log scale), so being off by half counts the same at 50 as at 5,000; a few very high counts would otherwise dominate. ` +
     `The likely range is built to hold ${Math.round(10*D.range_level)} in 10 readings; the column shows how often it did.`;
@@ -261,15 +261,65 @@ function renderTrendCharts(){
   }));
 }
 
+// Map: only when the build found sampling-site locations. Leaflet loads on first view, so other pages never fetch it.
+const LEAFLET = 'https://unpkg.com/leaflet@1.9.4/dist/';
+const STATUS = {red:'Red forecast this week', yellow:'Yellow forecast this week', normal:'Forecast within the limits', none:'No forecast this week'};
+const siteStatus = id => levelOf(id) || (KEY.some(t => FC[id]?.[t]?.ok) ? 'normal' : 'none');
+let map = null;
+const load = (tag, attrs) => new Promise((ok, fail) => {
+  const e = Object.assign(document.createElement(tag), attrs, {crossOrigin:''});
+  e.onload = ok; e.onerror = () => fail(new Error(`Could not load ${attrs.src || attrs.href}`));
+  document.head.append(e);
+});
+
+function renderMapText(){
+  const n = Object.keys(D.locations).length, count = s => Object.keys(D.locations).filter(id => siteStatus(id) === s).length;
+  $('m-intro').textContent = `${n} of ${plural(D.sites.length, 'site')} have a sampling location. Colours show the forecast for visits on ${longDate(D.visit)}. Click a site for its latest readings.`;
+  $('m-key').innerHTML = ['red', 'yellow', 'normal', 'none'].map(s => `<span class="nowrap"><span class="dot ${s}"></span>${STATUS[s]} (${count(s)})</span>`).join(' &nbsp; ');
+}
+
+function popup(id, status){
+  const series = D.series[id] || {};
+  const rows = KEY.filter(t => series[t]?.length).map(t => { const [d, v] = series[t].at(-1);
+    return `<tr><td>${esc(label(t))}</td><td class="n${past(t, v) ? ' lim-red' : ''}">${fmt(v, t)}${esc(unit(t))}</td><td>${d}</td></tr>`; }).join('');
+  return `<b>${esc(name(id))}</b> <span class="na">${esc(id)}</span><br>${STATUS[status]}` +
+    (rows ? `<table><thead><tr><th>Latest reading</th><th></th><th></th></tr></thead><tbody>${rows}</tbody></table>` : '<br>') +
+    `<a href="#site/${encodeURIComponent(id)}">Site history</a>`;
+}
+
+async function renderMap(){
+  if (map) { if (map !== 'loading') map.invalidateSize(); return; }
+  map = 'loading';
+  try {
+    await Promise.all([load('link', {rel:'stylesheet', href:`${LEAFLET}leaflet.css`, integrity:'sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY='}),
+                       load('script', {src:`${LEAFLET}leaflet.js`, integrity:'sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo='})]);
+  } catch (e) {
+    $('m-map').innerHTML = '<p class="error note">The map library could not be loaded (it needs an internet connection), so the map is not shown.</p>';
+    map = null; return;
+  }
+  const css = getComputedStyle(document.documentElement), c = n => css.getPropertyValue(n).trim();
+  const color = {red:c('--red'), yellow:c('--yellow'), normal:c('--blue'), none:c('--soft')}, rank = {none:0, normal:1, yellow:2, red:3};
+  map = L.map('m-map', {scrollWheelZoom:false});
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:19,
+    attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
+  // Flagged sites are drawn last so they sit on top of nearby sites.
+  const points = Object.entries(D.locations).map(([id, ll]) => [id, ll, siteStatus(id)]).sort((a, b) => rank[a[2]] - rank[b[2]]);
+  for (const [id, ll, s] of points)
+    L.circleMarker(ll, {radius:s === 'none' ? 5 : 7, color:color[s], weight:2, fillColor:color[s], fillOpacity:s === 'none' ? .15 : .85})
+      .bindPopup(popup(id, s), {maxWidth:360, autoPanPaddingTopLeft:[50, 16]}).addTo(map);
+  map.fitBounds(L.latLngBounds(points.map(p => p[1])).pad(.1), {maxZoom:14});
+}
+
 // Navigation
 function show(){
   const hash = decodeURIComponent(location.hash.slice(1)), [view, id] = hash.startsWith('site/') ? ['site', hash.slice(5)] :
-    [['limits', 'sites', 'trends', 'checks', 'about'].includes(hash) ? hash : 'week'];
+    [['limits', 'sites', 'trends', 'checks', 'about', ...(D.locations ? ['map'] : [])].includes(hash) ? hash : 'week'];
   const tab = view === 'site' ? 'sites' : view;
   document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.dataset.view === tab));
   document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === `view-${view}`));
   if (view === 'site') renderSite(id);
   if (view === 'trends') renderTrendCharts();
+  if (view === 'map') renderMap();
   window.scrollTo(0, 0);
 }
 window.addEventListener('hashchange', show);
@@ -280,11 +330,14 @@ document.querySelector('main').addEventListener('click', e => {
 $('s-search').addEventListener('input', renderSites);
 
 $('dataline').textContent = `Forecasts issued ${longDate(D.as_of)} for visits on ${longDate(D.visit)}. Built from the data export of ${longDate(D.snapshot)}, covering ${plural(D.sites.length, 'site')}.`;
-$('footer').textContent = `Research prototype for the Sno-King Watershed Council. Not approved for health advisories. Models trained on readings through 2024.`;
+const built = D.built_at.split(' ');
+$('footer').innerHTML = `<p>Last updated ${longDate(built[0])} at ${built[1]} UTC. Newest sample: ${longDate(D.newest)}.</p>` +
+  '<p>Research prototype for the Sno-King Watershed Council. Not approved for health advisories. Models trained on readings through 2024.</p>';
 $('week-explain').textContent = `Each value is the forecast for a visit on ${longDate(D.visit)}. It uses only readings from ${longDate(shift(D.visit, -D.lead_days - D.delay_days))} or earlier, ` +
   `because lab results can take ${D.delay_days} days. The small figures under each value are its likely range: the span that should contain about ${Math.round(10*D.range_level)} in 10 actual readings.`;
 document.querySelectorAll('.yellow-chance').forEach(e => e.textContent = `${Math.round(100*D.yellow_chance)}%`);
 document.querySelectorAll('.range-share').forEach(e => e.textContent = `${Math.round(10*D.range_level)} in 10`);
 document.querySelectorAll('.max-age').forEach(e => e.textContent = D.max_age_days);
 if (!D.forecasts.some(r => r.ok)) $('w-show').value = '';
+if (D.locations) { document.querySelector('nav a[data-view="map"]').hidden = false; renderMapText(); }
 renderFreshness(); renderPriorities(); renderWeek(); renderLimitTables(); renderOverLimit(); renderSites(); renderTrends(); renderChecks(); renderAbout(); show();

@@ -51,8 +51,26 @@ td.lim-red small,td.lim-yellow small{font-weight:400}
 .note{color:var(--soft);font-size:13px;max-width:80ch}
 .empty{color:var(--soft);font-style:italic}
 .error{color:var(--flag)}
-.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(460px,1fr));gap:8px 32px}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(460px,100%),1fr));gap:8px 32px}
+.charts>div{min-width:0}
 .chart{position:relative;height:260px;margin-top:4px}
 .defs li{margin-bottom:4px}
+.demo{background:var(--faint);color:var(--soft);border-bottom:1px solid var(--rule);font-size:13px;text-align:center;padding:6px 16px}
+#m-map{height:68vh;min-height:340px;border-top:2px solid var(--ink);border-bottom:1px solid var(--ink);margin-bottom:8px;background:var(--faint)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:baseline;border:2px solid}
+.dot.red{background:var(--red);border-color:var(--red)}.dot.yellow{background:var(--yellow);border-color:var(--yellow)}
+.dot.normal{background:var(--blue);border-color:var(--blue)}.dot.none{border-color:var(--soft)}
+.nowrap{white-space:nowrap}
+/* Leaflet's stylesheet loads later, so these rules are scoped to #m-map to win over it. */
+#m-map.leaflet-container{font:inherit}
+#m-map .leaflet-popup-content-wrapper,#m-map .leaflet-popup-tip{background:var(--paper);color:var(--ink);border-radius:2px}
+#m-map .leaflet-popup-content{font-size:13px;line-height:1.45}
+#m-map .leaflet-popup-content table{margin:6px 0;font-size:13px}
+#m-map .leaflet-popup-content th,#m-map .leaflet-popup-content td{padding:2px 10px 2px 0;border-left:0;position:static;white-space:nowrap}
+#m-map .leaflet-popup-content a,#m-map a.leaflet-popup-close-button{color:var(--blue)}
 footer{border-top:1px solid var(--rule);padding-top:12px;padding-bottom:28px;color:var(--soft);font-size:13px}
-@media (max-width:640px){header,main,footer{padding-left:16px;padding-right:16px}nav{gap:0 16px}input[type=search]{width:170px}.charts{grid-template-columns:1fr}}
+footer p{margin:0 0 4px}
+@media (max-width:640px){header,main,footer{padding-left:16px;padding-right:16px}header{padding-top:18px}h1{font-size:22px}nav{gap:0 16px}
+  input[type=search]{width:170px}.chart{height:230px}
+  /* Tables scroll sideways inside their frame instead of squeezing every cell; only long text cells wrap. */
+  .scroll{max-height:none}th,td{padding-right:12px;white-space:nowrap}td.wrap{white-space:normal;min-width:220px}}

@@ -3,12 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!--robots-->
 <title>Sno-King water-quality report</title>
 <link rel="stylesheet" href="style.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script src="data.js"></script>
 </head>
 <body>
+<!--banner-->
 <header>
   <h1>Sno-King water-quality report</h1>
   <p id="dataline"></p>
@@ -16,6 +18,7 @@
     <a href="#week" data-view="week">This week</a>
     <a href="#limits" data-view="limits">Recent readings over a limit</a>
     <a href="#sites" data-view="sites">Sites</a>
+    <a href="#map" data-view="map" hidden>Map</a>
     <a href="#trends" data-view="trends">Trends</a>
     <a href="#checks" data-view="checks">Data checks</a>
     <a href="#about" data-view="about">About</a>
@@ -83,6 +86,12 @@
     <div class="charts" id="t-charts"></div>
     <h2>How to read this</h2>
     <ul id="t-how"></ul>
+  </section>
+
+  <section id="view-map" class="view">
+    <p id="m-intro"></p>
+    <div id="m-map"></div>
+    <p class="note" id="m-key"></p>
   </section>
 
   <section id="view-checks" class="view">
