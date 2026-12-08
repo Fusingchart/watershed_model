@@ -1,5 +1,6 @@
 {
   "_source": "Reference limits from Washington State freshwater criteria (WAC 173-201A-200), assuming core summer salmonid habitat for temperature, salmonid spawning, rearing and migration for dissolved oxygen (provisional), and primary contact recreation for E. coli. Use designations differ by stream and these have not been approved for this project; confirm with the data owner. Edit this file to change them.",
+  "_yellow_chance": 0.3,
   "water_temperature": {"max": 16.0, "basis": "Core summer salmonid habitat. The criterion is a 7-day average of daily maximums; a single reading only approximates it."},
   "dissolved_oxygen": {"min": 8.0, "basis": "Salmonid spawning, rearing and migration, lowest 1-day minimum. Provisional: the stricter core summer habitat limit is 9.5; confirm which applies with the data owner."},
   "ph": {"min": 6.5, "max": 8.5, "basis": "Salmonid habitat range."},

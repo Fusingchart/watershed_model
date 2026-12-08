@@ -1,4 +1,5 @@
 import unittest
+import numpy as np
 import pandas as pd
 from multitarget_data import History
 from multitarget_data import TARGETS
@@ -9,8 +10,11 @@ def forecaster():
     f.data=pd.DataFrame({'site':['a','a'],'date':pd.to_datetime(['2026-01-01','2026-02-01']),'target':['ph','ph'],'value':[7.,7.2],'waterbody':['X','X'],'replicate_rows':[1,1]})
     f.history=History(f.data);f.models={};f.baseline={};f.names=pd.Series({'a':'X'})
     f.heldout=pd.DataFrame(columns=['site','target','date','actual','predicted','baseline_predicted'])
-    f.limits={};f.margin={};f.limits_source=''
+    f.limits={};f.ranges={};f.yellow=.3;f.limits_source=''
     return f
+
+def U(a):
+    return np.linspace(-a,a,2001)
 
 class AppTests(unittest.TestCase):
     def setUp(self):
@@ -29,20 +33,38 @@ class AppTests(unittest.TestCase):
         self.assertEqual(len(d['before']),len(d['after']))
         self.assertTrue(all(r['status']=='insufficient_training_history' for r in d['after']))
     def test_limit_levels(self):
-        temp,oxy,ecoli=TARGETS['water_temperature'],TARGETS['dissolved_oxygen'],TARGETS['ecoli']
-        self.assertEqual(limit_check(16.1,{'max':16},temp,1.5)[0],'red')
-        self.assertEqual(limit_check(14.6,{'max':16},temp,1.5)[0],'yellow')
-        self.assertIsNone(limit_check(14.4,{'max':16},temp,1.5)[0])
-        self.assertEqual(limit_check(9.4,{'min':9.5},oxy,.7)[0],'red')
-        self.assertEqual(limit_check(10.1,{'min':9.5},oxy,.7)[0],'yellow')
-    def test_skewed_limits_use_log_margin(self):
+        temp,oxy=TARGETS['water_temperature'],TARGETS['dissolved_oxygen']
+        self.assertEqual(limit_check(16.1,{'max':16},temp,U(2))[0],'red')
+        self.assertEqual(limit_check(15.5,{'max':16},temp,U(2))[0],'yellow')
+        self.assertIsNone(limit_check(14.5,{'max':16},temp,U(2))[0])
+        self.assertEqual(limit_check(7.9,{'min':8},oxy,U(1))[0],'red')
+        self.assertEqual(limit_check(8.3,{'min':8},oxy,U(1))[0],'yellow')
+        self.assertIsNone(limit_check(8.8,{'min':8},oxy,U(1))[0])
+    def test_yellow_needs_the_configured_chance(self):
+        temp=TARGETS['water_temperature']
+        level,text=limit_check(15.5,{'max':16},temp,U(2),.3)
+        self.assertEqual((level,text),('yellow','37% chance of a reading above the 16 limit'))
+        self.assertIsNone(limit_check(15.5,{'max':16},temp,U(2),.4)[0])
+        self.assertIsNone(limit_check(15.9,{'max':16},temp,None)[0])
+    def test_skewed_limits_use_log_errors(self):
         e=TARGETS['ecoli']
-        self.assertEqual(limit_check(100,{'max':320},e,1.6)[0],'yellow')
-        self.assertIsNone(limit_check(50,{'max':320},e,1.6)[0])
+        self.assertEqual(limit_check(120,{'max':320},e,U(3))[0],'yellow')
+        self.assertIsNone(limit_check(50,{'max':320},e,U(3))[0])
     def test_both_sided_limit(self):
-        self.assertEqual(limit_check(8.6,{'min':6.5,'max':8.5},TARGETS['ph'],.26)[0],'red')
-        self.assertEqual(limit_check(6.4,{'min':6.5,'max':8.5},TARGETS['ph'],.26)[0],'red')
-        self.assertIsNone(limit_check(7.5,{'min':6.5,'max':8.5},TARGETS['ph'],.26)[0])
+        ph=TARGETS['ph']
+        self.assertEqual(limit_check(8.6,{'min':6.5,'max':8.5},ph,U(.3))[0],'red')
+        self.assertEqual(limit_check(6.4,{'min':6.5,'max':8.5},ph,U(.3))[0],'red')
+        self.assertIsNone(limit_check(7.5,{'min':6.5,'max':8.5},ph,U(.3))[0])
+        self.assertIn('above',limit_check(8.45,{'min':6.5,'max':8.5},ph,U(.3))[1])
+        self.assertIn('below',limit_check(6.55,{'min':6.5,'max':8.5},ph,U(.3))[1])
+    def test_forecast_carries_likely_range(self):
+        f=forecaster()
+        f.models={'ph':{'selected':'last_observation','median':7.,'features':[],'classifier':None,'prevalence':0.,'alert_cutoff':1.1,'training_end':'2024-12-20'}}
+        f.baseline={'ph':'last_observation'};f.ranges={'ph':{'errors':np.linspace(-.5,.5,11)}}
+        r=next(r for r in f.rows('2026-02-20') if r['target']=='ph')
+        self.assertEqual(r['status'],'eligible')
+        self.assertAlmostEqual(r['predicted'],7.2)
+        self.assertAlmostEqual(r['low'],6.8);self.assertAlmostEqual(r['high'],7.6)
     def test_forecast_requires_date(self):
         self.assertEqual(self.client.get('/api/forecast?date=soon').status_code,400)
 

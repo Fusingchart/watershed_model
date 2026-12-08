@@ -58,11 +58,14 @@ function renderTable(){
   $('f-table').innerHTML = head + `<tbody>${body || `<tr><td colspan="${cols.length+1}" class="na">No sites match.</td></tr>`}</tbody>`;
 }
 
+const rangeText = (r, t) => r.low == null ? '' : `${fmt(r.low,t)}–${fmt(r.high,t)}`;
+
 function cell(r, t){
   if (!r || r.status !== 'eligible') return `<td class="n na" title="${esc(r?.reason)}">–</td>`;
-  const title = (r.limit_level ? `Forecast ${fmt(r.predicted,t)}${unit(t)} is ${r.limit_text}. ` : `Forecast ${fmt(r.predicted,t)}${unit(t)}. `) +
+  const title = (r.limit_level ? `Forecast ${fmt(r.predicted,t)}${unit(t)}: ${r.limit_text}. ` : `Forecast ${fmt(r.predicted,t)}${unit(t)}. `) +
+    (r.low != null ? `Likely range ${rangeText(r,t)}${unit(t)}. ` : '') +
     `Baseline ${fmt(r.baseline,t)}; last measured ${fmt(r.last_value,t)}, ${r.age_days} days before the visit`;
-  return `<td class="n${r.limit_level?` lim-${r.limit_level}`:''}" title="${esc(title)}">${fmt(r.predicted,t)}<small>last ${fmt(r.last_value,t)}</small></td>`;
+  return `<td class="n${r.limit_level?` lim-${r.limit_level}`:''}" title="${esc(title)}">${fmt(r.predicted,t)}<small>${r.low != null ? rangeText(r,t) : `last ${fmt(r.last_value,t)}`}</small></td>`;
 }
 
 $('f-table').addEventListener('click', e => {
@@ -126,8 +129,10 @@ $('w-run').addEventListener('click', async () => {
   const rows = d.after.filter(a => ok(a) || ok(before[a.target])).map(a => {
     const b = before[a.target], t = a.target, delta = ok(a) && ok(b) ? a.predicted - b.predicted : null;
     const lvl = ok(a) ? a.limit_level || '' : '', lim = r => ok(r) && r.limit_level ? ` lim-${r.limit_level}` : '';
-    return `<tr class="${lvl}"><td>${esc(state.targets[t].label)}</td><td class="n${lim(b)}">${ok(b)?fmt(b.predicted,t):'–'}</td><td class="n${lim(a)}">${ok(a)?fmt(a.predicted,t):'–'}</td>` +
-      `<td class="n">${delta==null?'':(delta>0?'+':delta<0?'−':'')+fmt(Math.abs(delta),t)}</td><td>${esc(unit(t).trim())}</td><td class="na">${ok(a)?esc(a.limit_text ? `Forecast is ${a.limit_text}` : ''):esc(a.reason)}</td></tr>`;
+    const shown = (r, cls) => `<td class="n${cls}">${ok(r) ? fmt(r.predicted,t) + (r.low != null ? `<small>${rangeText(r,t)}</small>` : '') : '–'}</td>`;
+    const note = !ok(a) ? a.reason : !a.limit_text ? '' : a.limit_level === 'red' ? `Forecast is ${a.limit_text}` : a.limit_text[0].toUpperCase() + a.limit_text.slice(1);
+    return `<tr class="${lvl}"><td>${esc(state.targets[t].label)}</td>${shown(b, lim(b))}${shown(a, lim(a))}` +
+      `<td class="n">${delta==null?'':(delta>0?'+':delta<0?'−':'')+fmt(Math.abs(delta),t)}</td><td>${esc(unit(t).trim())}</td><td class="na">${esc(note)}</td></tr>`;
   }).join('');
   $('w-table').innerHTML = `<thead><tr><th>Measurement</th><th class="n">Actual data</th><th class="n">With additions</th><th class="n">Change</th><th>Unit</th><th></th></tr></thead><tbody>${rows || '<tr><td colspan="6" class="na">Nothing can be forecast at this site for that visit date.</td></tr>'}</tbody>`;
 });
@@ -142,9 +147,9 @@ function renderResults(){
     const iv = model && t.interval ? t.interval.map(v => v.toFixed(3)).join(' to ') : '';
     const notes = [t.note, t.caution].filter(Boolean).map(esc).join(' ');
     return `<tr><td><b>${esc(t.label)}</b></td><td>${RESULT[t.status] || t.status}<small>${esc(how)}</small></td><td class="n">${change}</td><td class="n">${iv}</td>` +
-      `<td class="n">${t.source_MAE!=null?fmt(t.source_MAE,t.id)+esc(unit(t.id)):''}</td><td class="n">${t.test ?? ''}</td><td><small>${notes}</small></td></tr>`;
+      `<td class="n">${t.source_MAE!=null?fmt(t.source_MAE,t.id)+esc(unit(t.id)):''}</td><td class="n">${t.range_coverage!=null?Math.round(100*t.range_coverage)+'%':''}</td><td class="n">${t.test ?? ''}</td><td><small>${notes}</small></td></tr>`;
   }).join('');
-  $('cards').innerHTML = `<thead><tr><th>Measurement</th><th>Result</th><th class="n">Error vs. baseline</th><th class="n">Interval</th><th class="n">Average miss</th><th class="n">Samples</th><th>Notes</th></tr></thead><tbody>${rows}</tbody>`;
+  $('cards').innerHTML = `<thead><tr><th>Measurement</th><th>Result</th><th class="n">Error vs. baseline</th><th class="n">Interval</th><th class="n">Average miss</th><th class="n">In likely range</th><th class="n">Samples</th><th>Notes</th></tr></thead><tbody>${rows}</tbody>`;
 }
 
 function show(){
@@ -166,5 +171,7 @@ window.addEventListener('hashchange', show);
   const limitText = l => [l.min != null ? `at least ${l.min}` : '', l.max != null ? `at most ${l.max}` : ''].filter(Boolean).join(' and ');
   $('f-limits').innerHTML = 'Limits: ' + state.meta.targets.filter(t => t.limit).map(t =>
     `<span title="${esc(t.limit.basis)}">${esc(t.label)} ${limitText(t.limit)}${esc(unit(t.id))}</span>`).join('; ') + `. ${esc(state.meta.limits_source)}`;
+  document.querySelectorAll('.yellow-chance').forEach(e => e.textContent = `${Math.round(100*state.meta.yellow_chance)}%`);
+  document.querySelectorAll('.range-share').forEach(e => e.textContent = `${Math.round(10*state.meta.range_level)} in 10`);
   renderColumns(); renderResults(); await loadForecast(); show();
 })();

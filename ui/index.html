@@ -28,9 +28,9 @@
     <fieldset id="f-targets"><legend>Columns</legend></fieldset>
     <p id="f-summary"></p>
     <div class="scroll"><table id="f-table"></table></div>
-    <p class="note"><span class="key red">Red</span> rows have a forecast outside the acceptable range. <span class="key yellow">Yellow</span> rows have a forecast inside it but within the model’s typical error of a limit, so the reading could plausibly cross it. The flagged value is shown in colour; hover for details.</p>
+    <p class="note"><span class="key red">Red</span> rows have a forecast outside the acceptable range. <span class="key yellow">Yellow</span> rows have a forecast inside it but at least a <span class="yellow-chance">30%</span> chance that the reading crosses a limit, judged from how far the same kind of forecast missed on 2024 data. The flagged value is shown in colour; hover for details.</p>
     <p class="note" id="f-limits"></p>
-    <p class="note">Each forecast is issued 7 days before the visit and uses only results that would have been back by then. “last” is the most recent usable measurement.</p>
+    <p class="note">Each forecast is issued 7 days before the visit and uses only results that would have been back by then. The small figures under each forecast are its likely range, built to hold <span class="range-share">8 in 10</span> readings; Model results shows how often it did. Hover for the last measurement.</p>
   </section>
 
   <section id="view-site" class="view">
@@ -57,7 +57,7 @@
   <section id="view-scorecard" class="view">
     <p>How each measurement’s forecast did on samples from January 2025 to April 2026, which the models never saw. The comparison is against the simple baseline that did best on earlier data.</p>
     <div class="scroll"><table id="cards"></table></div>
-    <p class="note">The interval resamples whole sites and is in the model’s working units (log scale for skewed measurements). If it includes zero, the gain could be chance.</p>
+    <p class="note">The interval resamples whole sites and is in the model’s working units (log scale for skewed measurements). If it includes zero, the gain could be chance. “In likely range” is the share of test samples that fell inside the forecast’s likely range, which is built to hold <span class="range-share">8 in 10</span>. The ranges were set from 2024 errors, before these samples.</p>
   </section>
 </main>
 
