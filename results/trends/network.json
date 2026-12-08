@@ -1,0 +1,132 @@
+{
+  "snapshot_date": "2026-04-13",
+  "rules": {
+    "min_years": 5,
+    "min_span_years": 5,
+    "min_seasons": 3,
+    "min_years_per_season": 3,
+    "clear_q": 0.1
+  },
+  "measurements": {
+    "alkalinity": {
+      "label": "Alkalinity",
+      "comparison_only": false,
+      "sites": 21,
+      "clear_up": 1,
+      "clear_down": 1,
+      "slope_up": 13,
+      "slope_down": 4,
+      "median_slope_per_year": 0.7212972200236683,
+      "slope_unit": "% per year",
+      "direction_sign_test_p": 0.049041748046875
+    },
+    "conductivity": {
+      "label": "Conductivity",
+      "comparison_only": false,
+      "sites": 6,
+      "clear_up": 0,
+      "clear_down": 0,
+      "slope_up": 4,
+      "slope_down": 2,
+      "median_slope_per_year": 1.5764095784040992,
+      "slope_unit": "% per year",
+      "direction_sign_test_p": 0.6875
+    },
+    "dissolved_oxygen": {
+      "label": "Dissolved oxygen",
+      "comparison_only": false,
+      "sites": 27,
+      "clear_up": 1,
+      "clear_down": 2,
+      "slope_up": 13,
+      "slope_down": 12,
+      "median_slope_per_year": 0.0,
+      "slope_unit": "per year",
+      "direction_sign_test_p": 1.0
+    },
+    "ecoli": {
+      "label": "E. coli",
+      "comparison_only": false,
+      "sites": 20,
+      "clear_up": 2,
+      "clear_down": 1,
+      "slope_up": 11,
+      "slope_down": 1,
+      "median_slope_per_year": 8.49173077418752,
+      "slope_unit": "% per year",
+      "direction_sign_test_p": 0.00634765625
+    },
+    "ecoli_uncensored": {
+      "label": "E. coli",
+      "comparison_only": true,
+      "sites": 20,
+      "clear_up": 4,
+      "clear_down": 1,
+      "slope_up": 14,
+      "slope_down": 6,
+      "median_slope_per_year": 16.63189750360172,
+      "slope_unit": "% per year",
+      "direction_sign_test_p": 0.11531829833984375
+    },
+    "hardness": {
+      "label": "Hardness",
+      "comparison_only": false,
+      "sites": 21,
+      "clear_up": 0,
+      "clear_down": 1,
+      "slope_up": 3,
+      "slope_down": 8,
+      "median_slope_per_year": 0.0,
+      "slope_unit": "% per year",
+      "direction_sign_test_p": 0.2265625
+    },
+    "oxygen_saturation": {
+      "label": "Oxygen saturation",
+      "comparison_only": false,
+      "sites": 27,
+      "clear_up": 3,
+      "clear_down": 4,
+      "slope_up": 15,
+      "slope_down": 12,
+      "median_slope_per_year": 0.22500000000000142,
+      "slope_unit": "per year",
+      "direction_sign_test_p": 0.7011080384254456
+    },
+    "ph": {
+      "label": "pH",
+      "comparison_only": false,
+      "sites": 27,
+      "clear_up": 1,
+      "clear_down": 0,
+      "slope_up": 3,
+      "slope_down": 5,
+      "median_slope_per_year": 0.0,
+      "slope_unit": "per year",
+      "direction_sign_test_p": 0.7265625
+    },
+    "turbidity_legacy": {
+      "label": "Turbidity (legacy field)",
+      "comparison_only": false,
+      "sites": 21,
+      "clear_up": 0,
+      "clear_down": 1,
+      "slope_up": 2,
+      "slope_down": 1,
+      "median_slope_per_year": 0.0,
+      "slope_unit": "% per year",
+      "direction_sign_test_p": 1.0
+    },
+    "water_temperature": {
+      "label": "Water temperature",
+      "comparison_only": false,
+      "sites": 27,
+      "clear_up": 0,
+      "clear_down": 0,
+      "slope_up": 8,
+      "slope_down": 13,
+      "median_slope_per_year": 0.0,
+      "slope_unit": "per year",
+      "direction_sign_test_p": 0.38331031799316406
+    }
+  }
+}

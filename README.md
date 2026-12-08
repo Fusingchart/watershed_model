@@ -10,6 +10,16 @@ Working folder: `/Users/rishabh/watershed_model`.
 
 A local web app over the frozen models. **Forecast** shows every site's predictions for a planned visit date, each with a likely range built to hold 8 in 10 readings, and the reason when a forecast is unavailable. Rows turn red when a forecast is outside the acceptable range in `limits.json` and yellow when there is at least a 30% chance (`_yellow_chance`) that the reading crosses a limit, judged from the same model setup's errors on 2024 data (`results/intervals/REPORT.md`). The default limits are Washington State freshwater criteria (temperature ≤ 16 °C for core summer salmonid habitat; dissolved oxygen ≥ 8.0 mg/L for salmonid spawning, rearing and migration, provisional because 9.5 applies to core summer habitat; pH 6.5–8.5, E. coli ≤ 320 per 100 mL); they are reference values, not approved action levels, so confirm them with the data owner. **Site history** plots a site's measurements against the 2025–April 2026 test forecasts and has a scenario panel: add hypothetical measurements and see the forecast change. **Model results** summarizes each measurement's test result, how often its likely range held, and caveats. It reads `data/raw/` and binds to localhost only, because the exports contain personal details. Forecasts for visits after August 9, 2026 are unavailable until newer exports are loaded (`--bacteria`, `--chemistry`, `--snapshot-date`).
 
+## Long-term trends
+
+`results/trends/REPORT.md` covers 2015–April 2026, using the seasonal Kendall test with Sen's slope at sites with at least 5 years of data. Findings:
+
+- **E. coli:** rose at 11 of the 12 long-record sites with a measurable slope, typically 8% a year. Clear rises at Lyon Creek and Horse Creek, a clear fall at Little Swamp Creek. Values below one colony on a 1 mL plate are treated as below detection, because sample volumes grew from 1 to 2–3 mL.
+- **Swamp Creek:** dissolved oxygen fell about 0.38 mg/L a year, and oxygen saturation fell with it.
+- **Water temperature:** no clear trend at any site.
+
+Reproduce with `.venv/bin/python trends.py`.
+
 ## Weekly report site
 
 `build_site.py` builds a static report for council users in `site/` (gitignored). It has no server and no personal details: only site codes, waterbody names, dates, measurement values and record IDs. Pages:

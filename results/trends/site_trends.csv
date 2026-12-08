@@ -1,0 +1,218 @@
+site,waterbody,measurement,label,first_year,last_year,years,samples,S,p,slope_per_year,slope_unit,q,trend
+5303301,Little Bear Creek,alkalinity,Alkalinity,2015,2024,10,69,31.0,0.04327,2.0888,% per year,0.19838,no clear trend
+5303302,Parr Creek,alkalinity,Alkalinity,2015,2020,6,40,10.0,0.1372,4.4074,% per year,0.36038,no clear trend
+5303305,Little Swamp Creek,alkalinity,Alkalinity,2015,2026,12,115,52.0,0.03257,1.7367,% per year,0.17928,no clear trend
+5303306,Stream 0056,alkalinity,Alkalinity,2016,2026,11,67,32.0,0.0433,2.7958,% per year,0.19838,no clear trend
+5303308,MacAleer Creek,alkalinity,Alkalinity,2015,2025,11,113,3.0,0.92491,0.0,% per year,1.0,no clear trend
+5303309,MacAleer Creek,alkalinity,Alkalinity,2016,2025,10,34,-4.0,0.85635,0.0,% per year,0.97839,no clear trend
+5303310,Thornton Creek,alkalinity,Alkalinity,2015,2020,6,45,4.0,0.66717,0.2738,% per year,0.84056,no clear trend
+5303318,Lyon Creek,alkalinity,Alkalinity,2015,2025,11,117,2.0,0.96438,0.0,% per year,1.0,no clear trend
+5303319,Lyon Creek,alkalinity,Alkalinity,2016,2025,10,36,9.0,0.64797,0.9761,% per year,0.83431,no clear trend
+5303320,Horse Creek,alkalinity,Alkalinity,2016,2026,11,74,14.0,0.44207,0.4025,% per year,0.65975,no clear trend
+5303321,Swamp Creek,alkalinity,Alkalinity,2016,2026,11,97,38.0,0.0737,1.1958,% per year,0.27395,no clear trend
+5303322,Swamp Creek,alkalinity,Alkalinity,2018,2026,9,45,19.0,0.0455,3.2772,% per year,0.20028,no clear trend
+5303335,Bear Creek,alkalinity,Alkalinity,2019,2025,7,57,-15.0,0.21413,-1.2097,% per year,0.45358,no clear trend
+5303346,McSorley Creek,alkalinity,Alkalinity,2020,2026,7,120,13.0,0.24748,3.4021,% per year,0.48271,no clear trend
+5303354,Juanita Creek Kingsgate Trib,alkalinity,Alkalinity,2021,2026,6,48,-21.0,0.00735,-6.783,% per year,0.08043,down
+5303394,Piper's Creek North Creek,alkalinity,Alkalinity,2021,2026,6,47,3.0,0.72228,0.7213,% per year,0.87462,no clear trend
+5306101,North Creek,alkalinity,Alkalinity,2015,2026,11,79,22.0,0.21379,1.3347,% per year,0.45358,no clear trend
+5306103,Little Swamp Creek,alkalinity,Alkalinity,2015,2026,12,108,65.0,0.00548,1.4939,% per year,0.07197,up
+5306109,Big Gulch,alkalinity,Alkalinity,2015,2022,7,41,-7.0,0.32826,-3.0973,% per year,0.58259,no clear trend
+5306110,Japanese Gulch,alkalinity,Alkalinity,2015,2022,6,39,-1.0,1.0,-1.2447,% per year,1.0,no clear trend
+5306114,Scriber Creek,alkalinity,Alkalinity,2018,2024,7,34,2.0,0.88278,0.0,% per year,0.98905,no clear trend
+251221144813,Springbrook Creek River Mile 1.4,conductivity,Conductivity,2019,2025,7,39,9.0,0.46082,1.1087,% per year,0.67025,no clear trend
+251221145854,Springbrook Creek River Mile 5.0,conductivity,Conductivity,2019,2025,7,41,-18.0,0.11551,-0.8197,% per year,0.32443,no clear trend
+251221150008,Mill Creek River Mile 0.8,conductivity,Conductivity,2019,2025,7,27,-9.0,0.38924,-3.5893,% per year,0.62853,no clear trend
+251221150232,Mill Creek River Mile 5.3,conductivity,Conductivity,2019,2025,7,40,21.0,0.06522,3.2717,% per year,0.26189,no clear trend
+251221150343,Panther Creek River Mile 0.0,conductivity,Conductivity,2019,2025,7,39,15.0,0.19683,2.8676,% per year,0.43084,no clear trend
+251221150501,Panther Creek River Mile 2.0,conductivity,Conductivity,2020,2025,6,30,9.0,0.34013,2.0442,% per year,0.59177,no clear trend
+251221144813,Springbrook Creek River Mile 1.4,dissolved_oxygen,Dissolved oxygen,2019,2025,7,39,15.0,0.19683,0.09,per year,0.43084,no clear trend
+251221145854,Springbrook Creek River Mile 5.0,dissolved_oxygen,Dissolved oxygen,2019,2025,7,41,-27.0,0.01654,-0.14,per year,0.13573,no clear trend
+251221150008,Mill Creek River Mile 0.8,dissolved_oxygen,Dissolved oxygen,2019,2025,7,28,33.0,0.00057,0.365,per year,0.01613,up
+251221150232,Mill Creek River Mile 5.3,dissolved_oxygen,Dissolved oxygen,2019,2025,7,40,-16.0,0.16491,-0.0775,per year,0.39142,no clear trend
+251221150343,Panther Creek River Mile 0.0,dissolved_oxygen,Dissolved oxygen,2019,2025,7,39,17.0,0.13683,0.07,per year,0.36038,no clear trend
+251221150501,Panther Creek River Mile 2.0,dissolved_oxygen,Dissolved oxygen,2020,2025,6,30,-5.0,0.63339,-0.078,per year,0.8332,no clear trend
+5303301,Little Bear Creek,dissolved_oxygen,Dissolved oxygen,2015,2024,10,69,40.0,0.0098,0.0633,per year,0.1016,no clear trend
+5303302,Parr Creek,dissolved_oxygen,Dissolved oxygen,2015,2020,6,40,-9.0,0.1924,-0.15,per year,0.43072,no clear trend
+5303305,Little Swamp Creek,dissolved_oxygen,Dissolved oxygen,2015,2026,12,115,-21.0,0.40398,-0.0292,per year,0.6418,no clear trend
+5303306,Stream 0056,dissolved_oxygen,Dissolved oxygen,2016,2026,11,69,-57.0,0.00028,-0.0929,per year,0.01504,down
+5303308,MacAleer Creek,dissolved_oxygen,Dissolved oxygen,2015,2025,11,121,-4.0,0.89292,0.0,per year,0.98978,no clear trend
+5303309,MacAleer Creek,dissolved_oxygen,Dissolved oxygen,2016,2025,10,36,22.0,0.25661,0.05,per year,0.49561,no clear trend
+5303310,Thornton Creek,dissolved_oxygen,Dissolved oxygen,2015,2020,6,45,4.0,0.67342,0.0792,per year,0.84056,no clear trend
+5303318,Lyon Creek,dissolved_oxygen,Dissolved oxygen,2015,2025,11,120,1.0,1.0,0.0,per year,1.0,no clear trend
+5303319,Lyon Creek,dissolved_oxygen,Dissolved oxygen,2016,2025,10,37,30.0,0.11578,0.0417,per year,0.32443,no clear trend
+5303320,Horse Creek,dissolved_oxygen,Dissolved oxygen,2016,2026,11,76,-31.0,0.08309,-0.075,per year,0.29235,no clear trend
+5303321,Swamp Creek,dissolved_oxygen,Dissolved oxygen,2016,2026,11,99,-86.0,4e-05,-0.3843,per year,0.00426,down
+5303322,Swamp Creek,dissolved_oxygen,Dissolved oxygen,2018,2026,9,45,-21.0,0.02627,-0.1,per year,0.17844,no clear trend
+5303335,Bear Creek,dissolved_oxygen,Dissolved oxygen,2019,2025,7,57,9.0,0.48568,0.04,per year,0.69839,no clear trend
+5303346,McSorley Creek,dissolved_oxygen,Dissolved oxygen,2020,2026,7,121,-16.0,0.15883,-0.0917,per year,0.38683,no clear trend
+5303354,Juanita Creek Kingsgate Trib,dissolved_oxygen,Dissolved oxygen,2021,2026,6,52,2.0,0.89432,0.0,per year,0.98978,no clear trend
+5303394,Piper's Creek North Creek,dissolved_oxygen,Dissolved oxygen,2021,2026,6,50,-3.0,0.72228,-0.0167,per year,0.87462,no clear trend
+5306101,North Creek,dissolved_oxygen,Dissolved oxygen,2015,2026,11,78,38.0,0.02868,0.04,per year,0.17928,no clear trend
+5306103,Little Swamp Creek,dissolved_oxygen,Dissolved oxygen,2015,2026,12,108,20.0,0.41241,0.0188,per year,0.64996,no clear trend
+5306109,Big Gulch,dissolved_oxygen,Dissolved oxygen,2015,2022,7,41,4.0,0.63804,0.1,per year,0.8332,no clear trend
+5306110,Japanese Gulch,dissolved_oxygen,Dissolved oxygen,2015,2022,6,38,6.0,0.35038,0.05,per year,0.59347,no clear trend
+5306114,Scriber Creek,dissolved_oxygen,Dissolved oxygen,2018,2024,7,34,-12.0,0.12226,-0.1417,per year,0.33451,no clear trend
+5303301,Little Bear Creek,ecoli,E. coli,2015,2023,9,68,31.0,0.02741,17.181,% per year,0.17928,no clear trend
+5303303,North Creek,ecoli,E. coli,2015,2023,9,48,-1.0,1.0,0.0,% per year,1.0,no clear trend
+5303305,Little Swamp Creek,ecoli,E. coli,2015,2026,12,119,-5.0,0.87046,0.0,% per year,0.98552,no clear trend
+5303306,Stream 0056,ecoli,E. coli,2016,2026,11,62,29.0,0.01755,23.4206,% per year,0.13609,no clear trend
+5303307,Swamp Creek,ecoli,E. coli,2015,2021,7,68,-4.0,0.7482,0.0,% per year,0.88792,no clear trend
+5303308,MacAleer Creek,ecoli,E. coli,2015,2025,11,115,36.0,0.12482,8.2596,% per year,0.33684,no clear trend
+5303309,MacAleer Creek,ecoli,E. coli,2016,2025,10,39,34.0,0.08737,8.7239,% per year,0.29309,no clear trend
+5303310,Thornton Creek,ecoli,E. coli,2015,2020,6,44,0.0,1.0,0.0,% per year,1.0,no clear trend
+5303318,Lyon Creek,ecoli,E. coli,2015,2025,11,117,68.0,0.00303,21.7008,% per year,0.04589,up
+5303319,Lyon Creek,ecoli,E. coli,2016,2025,10,36,40.0,0.0253,22.1725,% per year,0.178,no clear trend
+5303320,Horse Creek,ecoli,E. coli,2016,2026,10,64,48.0,0.00057,23.8809,% per year,0.01613,up
+5303321,Swamp Creek,ecoli,E. coli,2016,2026,11,99,-9.0,0.63198,0.0,% per year,0.8332,no clear trend
+5303322,Swamp Creek,ecoli,E. coli,2018,2026,9,39,19.0,0.04198,97.7552,% per year,0.19838,no clear trend
+5303335,Bear Creek,ecoli,E. coli,2019,2025,7,48,1.0,1.0,0.0,% per year,1.0,no clear trend
+5303346,McSorley Creek,ecoli,E. coli,2020,2026,7,119,16.0,0.15514,34.2315,% per year,0.38683,no clear trend
+5306101,North Creek,ecoli,E. coli,2015,2026,11,71,17.0,0.30002,0.0,% per year,0.54323,no clear trend
+5306103,Little Swamp Creek,ecoli,E. coli,2015,2026,12,112,-65.0,0.00631,-14.6762,% per year,0.07764,down
+5306109,Big Gulch,ecoli,E. coli,2015,2023,8,39,9.0,0.1763,11.7712,% per year,0.40384,no clear trend
+5306110,Japanese Gulch,ecoli,E. coli,2015,2022,7,39,10.0,0.05135,0.0,% per year,0.2199,no clear trend
+5306114,Scriber Creek,ecoli,E. coli,2018,2024,7,33,15.0,0.01796,202.5936,% per year,0.13609,no clear trend
+5303301,Little Bear Creek,ecoli_uncensored,E. coli,2015,2023,9,68,20.0,0.17838,10.4112,% per year,0.40862,no clear trend
+5303303,North Creek,ecoli_uncensored,E. coli,2015,2023,9,48,4.0,0.77418,1.8643,% per year,0.90245,no clear trend
+5303305,Little Swamp Creek,ecoli_uncensored,E. coli,2015,2026,12,119,-11.0,0.68725,-2.4814,% per year,0.84093,no clear trend
+5303306,Stream 0056,ecoli_uncensored,E. coli,2016,2026,11,62,36.0,0.00453,53.3584,% per year,0.05246,up
+5303307,Swamp Creek,ecoli_uncensored,E. coli,2015,2021,7,68,-8.0,0.48099,-15.7853,% per year,0.69164,no clear trend
+5303308,MacAleer Creek,ecoli_uncensored,E. coli,2015,2025,11,115,38.0,0.10779,10.1836,% per year,0.31992,no clear trend
+5303309,MacAleer Creek,ecoli_uncensored,E. coli,2016,2025,10,39,42.0,0.03838,22.8526,% per year,0.19368,no clear trend
+5303310,Thornton Creek,ecoli_uncensored,E. coli,2015,2020,6,44,-1.0,1.0,-5.3906,% per year,1.0,no clear trend
+5303318,Lyon Creek,ecoli_uncensored,E. coli,2015,2025,11,117,71.0,0.00243,23.3253,% per year,0.03618,up
+5303319,Lyon Creek,ecoli_uncensored,E. coli,2016,2025,10,36,45.0,0.01307,33.4351,% per year,0.10936,no clear trend
+5303320,Horse Creek,ecoli_uncensored,E. coli,2016,2026,10,64,56.0,0.00021,31.3692,% per year,0.01203,up
+5303321,Swamp Creek,ecoli_uncensored,E. coli,2016,2026,11,99,-13.0,0.55709,-0.0005,% per year,0.75169,no clear trend
+5303322,Swamp Creek,ecoli_uncensored,E. coli,2018,2026,9,39,23.0,0.01451,83.5963,% per year,0.10936,no clear trend
+5303335,Bear Creek,ecoli_uncensored,E. coli,2019,2025,7,48,-1.0,1.0,-0.0012,% per year,1.0,no clear trend
+5303346,McSorley Creek,ecoli_uncensored,E. coli,2020,2026,7,119,16.0,0.15883,26.8107,% per year,0.38683,no clear trend
+5306101,North Creek,ecoli_uncensored,E. coli,2015,2026,11,71,23.0,0.19095,9.5416,% per year,0.42588,no clear trend
+5306103,Little Swamp Creek,ecoli_uncensored,E. coli,2015,2026,12,112,-78.0,0.00141,-22.3456,% per year,0.03076,down
+5306109,Big Gulch,ecoli_uncensored,E. coli,2015,2023,8,39,12.0,0.08199,36.4158,% per year,0.29218,no clear trend
+5306110,Japanese Gulch,ecoli_uncensored,E. coli,2015,2022,7,39,21.0,0.00112,142.0633,% per year,0.02756,up
+5306114,Scriber Creek,ecoli_uncensored,E. coli,2018,2024,7,33,12.0,0.08454,111.3372,% per year,0.29218,no clear trend
+5303301,Little Bear Creek,hardness,Hardness,2015,2024,10,69,-44.0,0.00221,-2.9401,% per year,0.04513,down
+5303302,Parr Creek,hardness,Hardness,2015,2020,6,40,-11.0,0.09404,-6.3761,% per year,0.29882,no clear trend
+5303305,Little Swamp Creek,hardness,Hardness,2015,2026,12,116,-7.0,0.79055,0.0,% per year,0.92701,no clear trend
+5303306,Stream 0056,hardness,Hardness,2016,2026,11,67,1.0,1.0,0.0,% per year,1.0,no clear trend
+5303308,MacAleer Creek,hardness,Hardness,2015,2025,11,117,-17.0,0.44054,0.0,% per year,0.65975,no clear trend
+5303309,MacAleer Creek,hardness,Hardness,2016,2025,10,34,16.0,0.35038,0.0,% per year,0.59347,no clear trend
+5303310,Thornton Creek,hardness,Hardness,2015,2020,6,45,-16.0,0.03154,-7.0546,% per year,0.17928,no clear trend
+5303318,Lyon Creek,hardness,Hardness,2015,2025,11,117,-24.0,0.28459,0.0,% per year,0.53759,no clear trend
+5303319,Lyon Creek,hardness,Hardness,2016,2025,10,36,5.0,0.81356,0.0,% per year,0.93726,no clear trend
+5303320,Horse Creek,hardness,Hardness,2016,2026,11,74,-4.0,0.8592,0.0,% per year,0.97839,no clear trend
+5303321,Swamp Creek,hardness,Hardness,2016,2026,11,98,38.0,0.06743,1.9625,% per year,0.26189,no clear trend
+5303322,Swamp Creek,hardness,Hardness,2018,2026,9,44,4.0,0.7341,0.985,% per year,0.88181,no clear trend
+5303335,Bear Creek,hardness,Hardness,2019,2025,7,57,1.0,1.0,0.0,% per year,1.0,no clear trend
+5303346,McSorley Creek,hardness,Hardness,2020,2026,7,121,15.0,0.14221,0.7302,% per year,0.36366,no clear trend
+5303354,Juanita Creek Kingsgate Trib,hardness,Hardness,2021,2026,6,52,-13.0,0.09076,-4.6563,% per year,0.29309,no clear trend
+5303394,Piper's Creek North Creek,hardness,Hardness,2021,2026,6,48,-1.0,1.0,-1.1732,% per year,1.0,no clear trend
+5306101,North Creek,hardness,Hardness,2015,2026,11,79,-35.0,0.04575,-3.4833,% per year,0.20028,no clear trend
+5306103,Little Swamp Creek,hardness,Hardness,2015,2026,12,109,10.0,0.68613,0.0,% per year,0.85011,no clear trend
+5306109,Big Gulch,hardness,Hardness,2015,2022,7,41,-17.0,0.01107,-6.6103,% per year,0.10906,no clear trend
+5306110,Japanese Gulch,hardness,Hardness,2015,2022,6,39,-7.0,0.23014,-2.8683,% per year,0.46801,no clear trend
+5306114,Scriber Creek,hardness,Hardness,2018,2024,7,34,-3.0,0.76559,0.0,% per year,0.90313,no clear trend
+251221144813,Springbrook Creek River Mile 1.4,oxygen_saturation,Oxygen saturation,2019,2025,7,39,16.0,0.16491,0.55,per year,0.39142,no clear trend
+251221145854,Springbrook Creek River Mile 5.0,oxygen_saturation,Oxygen saturation,2019,2025,7,41,-40.0,0.00031,-1.525,per year,0.01504,down
+251221150008,Mill Creek River Mile 0.8,oxygen_saturation,Oxygen saturation,2019,2025,7,27,28.0,0.00275,2.85,per year,0.04523,up
+251221150232,Mill Creek River Mile 5.3,oxygen_saturation,Oxygen saturation,2019,2025,7,40,-32.0,0.0041,-1.44,per year,0.05775,down
+251221150343,Panther Creek River Mile 0.0,oxygen_saturation,Oxygen saturation,2019,2025,7,39,11.0,0.35247,0.35,per year,0.59347,no clear trend
+251221150501,Panther Creek River Mile 2.0,oxygen_saturation,Oxygen saturation,2020,2025,6,30,-9.0,0.34013,-0.6333,per year,0.59177,no clear trend
+5303301,Little Bear Creek,oxygen_saturation,Oxygen saturation,2015,2024,10,69,38.0,0.0147,0.6079,per year,0.12838,no clear trend
+5303302,Parr Creek,oxygen_saturation,Oxygen saturation,2015,2020,6,40,-11.0,0.10323,-3.3333,per year,0.31777,no clear trend
+5303305,Little Swamp Creek,oxygen_saturation,Oxygen saturation,2015,2026,12,115,-53.0,0.03069,-0.4317,per year,0.17928,no clear trend
+5303306,Stream 0056,oxygen_saturation,Oxygen saturation,2016,2026,11,69,-39.0,0.01437,-0.5,per year,0.12838,no clear trend
+5303308,MacAleer Creek,oxygen_saturation,Oxygen saturation,2015,2025,11,120,19.0,0.42405,0.225,per year,0.65363,no clear trend
+5303309,MacAleer Creek,oxygen_saturation,Oxygen saturation,2016,2025,10,35,32.0,0.0831,0.825,per year,0.29235,no clear trend
+5303310,Thornton Creek,oxygen_saturation,Oxygen saturation,2015,2020,6,45,4.0,0.67342,0.375,per year,0.84056,no clear trend
+5303318,Lyon Creek,oxygen_saturation,Oxygen saturation,2015,2025,11,120,26.0,0.26546,0.3,per year,0.50772,no clear trend
+5303319,Lyon Creek,oxygen_saturation,Oxygen saturation,2016,2025,10,37,57.0,0.0026,0.665,per year,0.04523,up
+5303320,Horse Creek,oxygen_saturation,Oxygen saturation,2016,2026,11,76,-39.0,0.02974,-0.4533,per year,0.17928,no clear trend
+5303321,Swamp Creek,oxygen_saturation,Oxygen saturation,2016,2026,11,99,-90.0,2e-05,-3.2901,per year,0.00381,down
+5303322,Swamp Creek,oxygen_saturation,Oxygen saturation,2018,2026,9,45,-4.0,0.74042,-0.1783,per year,0.88402,no clear trend
+5303335,Bear Creek,oxygen_saturation,Oxygen saturation,2019,2025,7,56,-13.0,0.2993,-0.705,per year,0.54323,no clear trend
+5303346,McSorley Creek,oxygen_saturation,Oxygen saturation,2020,2026,7,123,-38.0,0.00051,-2.112,per year,0.01613,down
+5303354,Juanita Creek Kingsgate Trib,oxygen_saturation,Oxygen saturation,2021,2026,6,52,4.0,0.6953,0.38,per year,0.85609,no clear trend
+5303394,Piper's Creek North Creek,oxygen_saturation,Oxygen saturation,2021,2026,6,50,6.0,0.38167,0.8837,per year,0.6214,no clear trend
+5306101,North Creek,oxygen_saturation,Oxygen saturation,2015,2026,11,78,47.0,0.00727,0.735,per year,0.08043,up
+5306103,Little Swamp Creek,oxygen_saturation,Oxygen saturation,2015,2026,12,108,15.0,0.54944,0.1375,per year,0.75692,no clear trend
+5306109,Big Gulch,oxygen_saturation,Oxygen saturation,2015,2022,7,41,0.0,1.0,0.31,per year,1.0,no clear trend
+5306110,Japanese Gulch,oxygen_saturation,Oxygen saturation,2015,2022,6,38,9.0,0.14189,0.38,per year,0.36366,no clear trend
+5306114,Scriber Creek,oxygen_saturation,Oxygen saturation,2018,2024,7,34,-14.0,0.0678,-1.8175,per year,0.26189,no clear trend
+251221144813,Springbrook Creek River Mile 1.4,ph,pH,2019,2025,7,39,-14.0,0.2193,-0.02,per year,0.4596,no clear trend
+251221145854,Springbrook Creek River Mile 5.0,ph,pH,2019,2025,7,41,9.0,0.46082,0.04,per year,0.67025,no clear trend
+251221150008,Mill Creek River Mile 0.8,ph,pH,2019,2025,7,28,-12.0,0.23374,-0.026,per year,0.46801,no clear trend
+251221150232,Mill Creek River Mile 5.3,ph,pH,2019,2025,7,40,-8.0,0.51694,-0.0125,per year,0.724,no clear trend
+251221150343,Panther Creek River Mile 0.0,ph,pH,2019,2025,7,39,-15.0,0.18391,-0.01,per year,0.41643,no clear trend
+251221150501,Panther Creek River Mile 2.0,ph,pH,2020,2025,6,30,5.0,0.62847,0.015,per year,0.8332,no clear trend
+5303301,Little Bear Creek,ph,pH,2015,2024,10,69,43.0,0.00229,0.0833,per year,0.04513,up
+5303302,Parr Creek,ph,pH,2015,2020,6,40,1.0,1.0,0.0,per year,1.0,no clear trend
+5303305,Little Swamp Creek,ph,pH,2015,2026,12,116,16.0,0.4506,0.0,per year,0.66743,no clear trend
+5303306,Stream 0056,ph,pH,2016,2026,11,69,17.0,0.23519,0.0,per year,0.46801,no clear trend
+5303308,MacAleer Creek,ph,pH,2015,2025,11,121,1.0,1.0,0.0,per year,1.0,no clear trend
+5303309,MacAleer Creek,ph,pH,2016,2025,10,36,19.0,0.30057,0.0,per year,0.54323,no clear trend
+5303310,Thornton Creek,ph,pH,2015,2020,6,42,-1.0,1.0,0.0,per year,1.0,no clear trend
+5303318,Lyon Creek,ph,pH,2015,2025,11,120,14.0,0.52187,0.0,per year,0.724,no clear trend
+5303319,Lyon Creek,ph,pH,2016,2025,10,37,36.0,0.04031,0.0,per year,0.19838,no clear trend
+5303320,Horse Creek,ph,pH,2016,2026,11,76,-18.0,0.28926,0.0,per year,0.53759,no clear trend
+5303321,Swamp Creek,ph,pH,2016,2026,11,99,-23.0,0.08868,0.0,per year,0.29309,no clear trend
+5303322,Swamp Creek,ph,pH,2018,2026,9,45,-3.0,0.80106,0.0,per year,0.92829,no clear trend
+5303335,Bear Creek,ph,pH,2019,2025,7,57,-2.0,0.92213,0.0,per year,1.0,no clear trend
+5303346,McSorley Creek,ph,pH,2020,2026,7,122,-5.0,0.65804,0.0,per year,0.84056,no clear trend
+5303354,Juanita Creek Kingsgate Trib,ph,pH,2021,2026,6,51,-2.0,0.72367,0.0,per year,0.87462,no clear trend
+5303394,Piper's Creek North Creek,ph,pH,2021,2026,6,51,-11.0,0.03434,-0.0833,per year,0.18285,no clear trend
+5306101,North Creek,ph,pH,2015,2026,11,79,-20.0,0.23503,0.0,per year,0.46801,no clear trend
+5306103,Little Swamp Creek,ph,pH,2015,2026,12,109,20.0,0.37149,0.0,per year,0.60986,no clear trend
+5306109,Big Gulch,ph,pH,2015,2022,7,41,4.0,0.28884,0.0,per year,0.53759,no clear trend
+5306110,Japanese Gulch,ph,pH,2015,2022,6,39,2.0,0.79843,0.0,per year,0.92829,no clear trend
+5306114,Scriber Creek,ph,pH,2018,2024,7,32,-7.0,0.17607,0.0,per year,0.40384,no clear trend
+5303301,Little Bear Creek,turbidity_legacy,Turbidity (legacy field),2015,2024,10,69,-11.0,0.36198,0.0,% per year,0.59924,no clear trend
+5303302,Parr Creek,turbidity_legacy,Turbidity (legacy field),2015,2020,6,40,10.0,0.11533,18.9207,% per year,0.32443,no clear trend
+5303305,Little Swamp Creek,turbidity_legacy,Turbidity (legacy field),2015,2026,12,116,25.0,0.11012,0.0,% per year,0.32443,no clear trend
+5303306,Stream 0056,turbidity_legacy,Turbidity (legacy field),2016,2026,11,69,8.0,0.51931,0.0,% per year,0.724,no clear trend
+5303308,MacAleer Creek,turbidity_legacy,Turbidity (legacy field),2015,2024,10,96,-21.0,0.03535,0.0,% per year,0.18328,no clear trend
+5303309,MacAleer Creek,turbidity_legacy,Turbidity (legacy field),2016,2023,8,28,-14.0,0.11313,0.0,% per year,0.32443,no clear trend
+5303310,Thornton Creek,turbidity_legacy,Turbidity (legacy field),2015,2020,6,45,-7.0,0.3602,-4.2397,% per year,0.59924,no clear trend
+5303318,Lyon Creek,turbidity_legacy,Turbidity (legacy field),2015,2025,11,97,-35.0,0.00167,0.0,% per year,0.04114,down
+5303319,Lyon Creek,turbidity_legacy,Turbidity (legacy field),2016,2025,9,29,-6.0,0.64055,0.0,% per year,0.8332,no clear trend
+5303320,Horse Creek,turbidity_legacy,Turbidity (legacy field),2016,2026,11,76,10.0,0.43914,0.0,% per year,0.65975,no clear trend
+5303321,Swamp Creek,turbidity_legacy,Turbidity (legacy field),2016,2026,11,95,-1.0,1.0,0.0,% per year,1.0,no clear trend
+5303322,Swamp Creek,turbidity_legacy,Turbidity (legacy field),2018,2026,9,45,5.0,0.46271,0.0,% per year,0.67025,no clear trend
+5303335,Bear Creek,turbidity_legacy,Turbidity (legacy field),2019,2025,7,56,-11.0,0.05728,0.0,% per year,0.24009,no clear trend
+5303346,McSorley Creek,turbidity_legacy,Turbidity (legacy field),2020,2026,7,118,15.0,0.03276,0.0,% per year,0.17928,no clear trend
+5303354,Juanita Creek Kingsgate Trib,turbidity_legacy,Turbidity (legacy field),2021,2026,6,50,7.0,0.09609,0.0,% per year,0.30048,no clear trend
+5303394,Piper's Creek North Creek,turbidity_legacy,Turbidity (legacy field),2021,2026,6,51,13.0,0.01499,58.0522,% per year,0.12838,no clear trend
+5306101,North Creek,turbidity_legacy,Turbidity (legacy field),2015,2026,11,74,10.0,0.24264,0.0,% per year,0.47801,no clear trend
+5306103,Little Swamp Creek,turbidity_legacy,Turbidity (legacy field),2015,2026,12,102,-11.0,0.55408,0.0,% per year,0.75801,no clear trend
+5306109,Big Gulch,turbidity_legacy,Turbidity (legacy field),2015,2022,7,41,-12.0,0.02086,0.0,% per year,0.15222,no clear trend
+5306110,Japanese Gulch,turbidity_legacy,Turbidity (legacy field),2015,2022,6,39,-4.0,0.39927,0.0,% per year,0.63948,no clear trend
+5306114,Scriber Creek,turbidity_legacy,Turbidity (legacy field),2018,2024,7,34,0.0,1.0,0.0,% per year,1.0,no clear trend
+251221144813,Springbrook Creek River Mile 1.4,water_temperature,Water temperature,2019,2025,7,39,-20.0,0.07857,-0.3,per year,0.28663,no clear trend
+251221145854,Springbrook Creek River Mile 5.0,water_temperature,Water temperature,2019,2025,7,41,-6.0,0.64055,-0.1,per year,0.8332,no clear trend
+251221150008,Mill Creek River Mile 0.8,water_temperature,Water temperature,2019,2025,7,27,-20.0,0.0397,-0.8,per year,0.19838,no clear trend
+251221150232,Mill Creek River Mile 5.3,water_temperature,Water temperature,2019,2025,7,40,-21.0,0.06294,-0.3,per year,0.25831,no clear trend
+251221150343,Panther Creek River Mile 0.0,water_temperature,Water temperature,2019,2025,7,39,-14.0,0.22876,-0.175,per year,0.46801,no clear trend
+251221150501,Panther Creek River Mile 2.0,water_temperature,Water temperature,2020,2025,6,30,-15.0,0.09034,-0.25,per year,0.29309,no clear trend
+5303301,Little Bear Creek,water_temperature,Water temperature,2015,2024,10,69,2.0,0.94665,0.0,per year,1.0,no clear trend
+5303302,Parr Creek,water_temperature,Water temperature,2015,2020,6,40,-12.0,0.06928,-0.6667,per year,0.26246,no clear trend
+5303305,Little Swamp Creek,water_temperature,Water temperature,2015,2026,12,116,-11.0,0.67415,0.0,per year,0.84056,no clear trend
+5303306,Stream 0056,water_temperature,Water temperature,2016,2026,11,69,25.0,0.11692,0.125,per year,0.32443,no clear trend
+5303308,MacAleer Creek,water_temperature,Water temperature,2015,2025,11,120,33.0,0.14399,0.04,per year,0.36366,no clear trend
+5303309,MacAleer Creek,water_temperature,Water temperature,2016,2025,10,35,15.0,0.42628,0.075,per year,0.65363,no clear trend
+5303310,Thornton Creek,water_temperature,Water temperature,2015,2020,6,45,5.0,0.57032,0.2188,per year,0.77485,no clear trend
+5303318,Lyon Creek,water_temperature,Water temperature,2015,2025,11,120,16.0,0.49888,0.0083,per year,0.70716,no clear trend
+5303319,Lyon Creek,water_temperature,Water temperature,2016,2025,10,37,18.0,0.34245,0.0,per year,0.59177,no clear trend
+5303320,Horse Creek,water_temperature,Water temperature,2016,2026,11,76,-9.0,0.64287,-0.0714,per year,0.8332,no clear trend
+5303321,Swamp Creek,water_temperature,Water temperature,2016,2026,11,99,1.0,1.0,0.0,per year,1.0,no clear trend
+5303322,Swamp Creek,water_temperature,Water temperature,2018,2026,9,45,8.0,0.42801,0.1667,per year,0.65363,no clear trend
+5303335,Bear Creek,water_temperature,Water temperature,2019,2025,7,56,-20.0,0.09052,-0.625,per year,0.29309,no clear trend
+5303346,McSorley Creek,water_temperature,Water temperature,2020,2026,7,120,-14.0,0.21377,-0.1833,per year,0.45358,no clear trend
+5303354,Juanita Creek Kingsgate Trib,water_temperature,Water temperature,2021,2026,6,52,-6.0,0.42531,0.0,per year,0.65363,no clear trend
+5303394,Piper's Creek North Creek,water_temperature,Water temperature,2021,2026,6,51,10.0,0.11533,0.345,per year,0.32443,no clear trend
+5306101,North Creek,water_temperature,Water temperature,2015,2026,11,79,18.0,0.31252,0.0714,per year,0.55969,no clear trend
+5306103,Little Swamp Creek,water_temperature,Water temperature,2015,2026,12,109,-33.0,0.15905,-0.1,per year,0.38683,no clear trend
+5306109,Big Gulch,water_temperature,Water temperature,2015,2022,7,41,-5.0,0.49896,-0.05,per year,0.70716,no clear trend
+5306110,Japanese Gulch,water_temperature,Water temperature,2015,2022,6,39,-8.0,0.17524,-0.1667,per year,0.40384,no clear trend
+5306114,Scriber Creek,water_temperature,Water temperature,2018,2024,7,34,-2.0,0.88362,0.0,per year,0.98905,no clear trend
