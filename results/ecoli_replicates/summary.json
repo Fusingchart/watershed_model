@@ -1,0 +1,64 @@
+{
+  "overdispersion_phi": 0.18500889626832256,
+  "replicate_rows": 2232,
+  "colonies_per_plate": {
+    "median": 1.0,
+    "share_zero": 0.4163679808841099,
+    "share_samples_all_zero": 0.2325268817204301
+  },
+  "per_100mL_step_by_volume": {
+    "1 mL": {
+      "samples": 1616,
+      "step": 33.333333333333336
+    },
+    "2 mL": {
+      "samples": 417,
+      "step": 16.666666666666668
+    },
+    "3 mL": {
+      "samples": 199,
+      "step": 11.111111111111112
+    }
+  },
+  "all_samples": {
+    "samples": 2232,
+    "reported_log_variance": 5.703443230964518,
+    "poisson": {
+      "log_MAE_floor": 0.7106863850693598,
+      "MAE_floor_per_100mL": 55.551894165671044,
+      "noise_share_of_variance": 0.23970254826669982,
+      "uncertain_exceedance_share": 0.11155913978494623
+    },
+    "overdispersed": {
+      "log_MAE_floor": 0.7675663341555398,
+      "MAE_floor_per_100mL": 99.59859866587017,
+      "noise_share_of_variance": 0.25965456046521057,
+      "uncertain_exceedance_share": 0.13261648745519714
+    }
+  },
+  "test_period": {
+    "samples": 467,
+    "reported_log_variance": 4.790742611935636,
+    "poisson": {
+      "log_MAE_floor": 0.6415923109339858,
+      "MAE_floor_per_100mL": 44.41978348798478,
+      "noise_share_of_variance": 0.23370336435369524,
+      "uncertain_exceedance_share": 0.08993576017130621,
+      "noise_share_of_v2_squared_log_error": 0.2694664603896282
+    },
+    "overdispersed": {
+      "log_MAE_floor": 0.7006464794150881,
+      "MAE_floor_per_100mL": 64.18897513680704,
+      "noise_share_of_variance": 0.2580780837700283,
+      "uncertain_exceedance_share": 0.10706638115631692,
+      "noise_share_of_v2_squared_log_error": 0.2975711878601711
+    }
+  },
+  "v2_test_period": {
+    "forecasts": 459,
+    "log_MAE": 1.6058685663663683,
+    "log_MSE": 4.154924009997727,
+    "MAE_per_100mL": 167.17570364520682,
+    "baseline_log_MAE": 1.882373624565446
+  }
+}

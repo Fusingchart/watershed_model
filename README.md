@@ -14,6 +14,10 @@ A local web app over the frozen models. **Forecast** shows every site's predicti
 
 `results/air_temperature/REPORT.md`: regional air temperature known at issue time did not improve water temperature forecasts under the rule committed in advance (worse in 2023, slightly better in 2024). Dissolved oxygen improved by about 0.015 mg/L in both 2023 and 2024. That gain is small and its intervals include zero. The oxygen model with air temperature is frozen as a v3 candidate. It is compared with v2 only on post-April 2026 samples, as a secondary result; the app and the primary protocol still use v2. Air temperature around the sample day would help water temperature a lot, so archived weather forecasts are the next input worth testing. Air data: `data/external/noaa_tmax_tmin.csv`.
 
+## E. coli error floor from replicate plates
+
+`results/ecoli_replicates/REPORT.md`: counting noise in the three replicate plates means even a perfect model would miss by about 0.64–0.70 on the log scale (44–64 per 100 mL) over the test period. v2 misses by 1.61 (167 per 100 mL). Counting noise is under a third of v2's squared error, so better inputs could still improve E. coli forecasts. For about 1 in 10 samples, counting alone makes the side of the 320 limit a coin flip. Most samples use 1 mL plates, where one colony adds 33 per 100 mL. Reproduce with `.venv/bin/python ecoli_replicates.py`.
+
 ## E. coli weather features: negative
 
 `results/ecoli_weather/REPORT.md`: regional rainfall and Issaquah Creek streamflow, known at issue time, made E. coli forecasts worse in both 2023 and 2024 development years. Even rain on the sample day did not help. Under the rule committed in advance, v2 stays and no new model was frozen. Public weather data lives in `data/external/` (`weather.py fetch` refreshes it).
