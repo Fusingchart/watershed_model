@@ -35,11 +35,13 @@ The result for all sites is primary. The result excluding the nine site codes li
 
 All other targets are scored the same way and reported, but they do not support any claim on their own. Targets whose frozen model is a baseline are marked `frozen_model_is_baseline`. E. coli results are secondary until the site-identity questions are resolved.
 
-## Addendum, December 2026: dissolved-oxygen v3 candidate
+## Addendum, December 2026: v3 candidate and likely ranges
 
 Added before any sample taken after April 13, 2026 was available. Nothing above changes.
 
 `results/air_temperature/model_v3_dissolved_oxygen.joblib` (SHA-256 `ccdfa8e6de47c25d9b107b3b9070e835ace460e0e9c3c56af8d546c528b4b8f7`) adds issue-time regional air temperature to the v2 dissolved-oxygen model (`results/air_temperature/REPORT.md`). On the same scored dissolved-oxygen samples, the secondary question is whether v3 has lower mean absolute error than v2. The verdict rules are the same as above, with v2 in place of the baseline. The result is secondary and cannot change the primary verdicts. It is computed only on post-snapshot samples, never in the reproduction check. Refresh the air data first (`.venv/bin/python -c "import weather; weather.fetch_air()"`). The output reports how many scored samples lacked air temperature.
+
+Each target's result also reports `likely_range_coverage`: the share of scored readings inside the 80% likely range shown in the app (`results/intervals/errors.json`, fixed from 2024 errors). It is descriptive and has no verdict.
 
 ## Data-integrity check
 

@@ -9,6 +9,7 @@ import pandas as pd
 from multitarget_data import ROOT, TARGETS, History, load_data, build_target_dataset, transform, inverse
 from multitarget_model import BASELINES, forecast, regression_metrics, cluster_gain, save_json
 from weather import air_daily, air_features_at, add_weather, AIR_FEATURES
+from intervals import interval, load as load_ranges
 
 FROZEN = ROOT/'results/multitarget'
 FROZEN_MODELS_SHA256 = 'dbf87e6be9c2925446d1fdaa3106306f1393f38763f3584926a471638e3bb45b'
@@ -26,7 +27,7 @@ def verdict(n, sites, uncertainty):
     return 'confirmed' if low > 0 else ('not_confirmed' if high <= 0 or uncertainty['mean_gain'] <= 0 else 'inconclusive')
 
 
-def score(d, bundle, baseline, target):
+def score(d, bundle, baseline, target, errors=None):
     spec = TARGETS[target]
     if d.empty:
         return {'observations':0,'sites':0,'verdict':'insufficient_data'}, None
@@ -39,6 +40,10 @@ def score(d, bundle, baseline, target):
     result = {'observations':n,'sites':sites,'model':model,'baseline':base,
               'improvement_percent':float(100*(base['transformed_MAE']-model['transformed_MAE'])/base['transformed_MAE']) if base['transformed_MAE'] else 0.,
               'uncertainty':uncertainty,'verdict':verdict(n, sites, uncertainty)}
+    if errors is not None:
+        # Descriptive only: share of readings inside the app's likely range, which was fixed from 2024 errors.
+        low, high = interval(prediction, errors)
+        result['likely_range_coverage'] = float(((y >= low) & (y <= high)).mean())
     rows = d[['site','date','issue_date','actual','target_age_days']].assign(target=target, predicted=inverse(prediction, spec), baseline_predicted=inverse(reference, spec))
     return result, rows
 
@@ -97,13 +102,14 @@ def main():
     # Candidates were developed after the test period was examined, so they are only ever scored on new samples.
     v3 = {} if reproduction else candidates()
     air = air_daily() if v3 else None
-    results, predictions = {}, []
+    results, predictions, ranges = {}, [], load_ranges()
     for target, bundle in models.items():
         d = build_target_dataset(data, history, target)
         d = d.loc[d.date >= start] if not d.empty else d
-        all_sites, rows = score(d, bundle, selected[target], target)
+        errors = ranges.get(target, {}).get('errors')
+        all_sites, rows = score(d, bundle, selected[target], target, errors)
         kept = d.loc[~d.site.isin(CONFLICT_SITES)] if not d.empty else d
-        conflict_free = score(kept, bundle, selected[target], target)[0]
+        conflict_free = score(kept, bundle, selected[target], target, errors)[0]
         if bundle['selected'] in BASELINES:
             # The frozen forecast is the baseline itself; there is no gain to confirm.
             all_sites['verdict'] = conflict_free['verdict'] = 'frozen_model_is_baseline'
