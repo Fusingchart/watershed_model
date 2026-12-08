@@ -20,29 +20,26 @@ A local web app over the frozen models. **Forecast** shows every site's predicti
 
 Reproduce with `.venv/bin/python trends.py`.
 
-## Weekly report site
+## Dashboard
 
-`build_site.py` builds a static report for council users in `site/` (gitignored). It has no server and no personal details: only site codes, waterbody names, dates, measurement values and record IDs. Pages:
+Live at **https://snoking-water-quality.pages.dev** (shared password; currently the April 2026 demonstration). **`SETUP.md` explains how to connect it to the council's Survey123 data and who can see it.**
+
+`build_site.py` builds the dashboard as a static site in `site/` (gitignored). It has no personal details: only site codes, waterbody names, dates, measurement values, record IDs and site coordinates when the feed supplies them. Pages:
 
 - **This week:** how old the data is, sites to prioritize (a red or yellow forecast, or more than 60 days since the last sample), and the forecast table with likely ranges.
 - **Recent readings over a limit:** the last 90 days.
-- **Sites:** each site's history in charts, with its forecast.
+- **Sites:** each site's history in charts, with its forecast and long-term trend.
+- **Map:** only when coordinates exist.
+- **Trends.**
 - **Data checks:** records the pipeline could not use, and site codes that appear under more than one name.
 - **About:** how the forecasts are made and their limits.
 
-```sh
-.venv/bin/python build_site.py --as-of 2026-04-13   # April exports; open site/index.html
-```
+Every page works on a phone.
 
-`feed.py` pulls the two Survey123 feature layers through the ArcGIS REST API into `data/raw/bacteria_latest.csv` and `data/raw/chemistry_latest.csv`, in the export format, adding site longitude and latitude. Set `BACTERIA_LAYER_URL`, `CHEMISTRY_LAYER_URL` and, if the layers are not public, `ARCGIS_TOKEN`. It has only been tested against a simulated server; field names, coded values and the UTC time assumption need checking once there is access.
-
-`.github/workflows/publish.yml` runs both steps weekly and publishes the site to GitHub Pages. Nothing runs or publishes until three things are in place:
-
-1. the repository secrets above;
-2. Pages set to deploy from GitHub Actions;
-3. the repository variable `PUBLISH_ENABLED` set to `true`, after the data owner agrees to publication.
-
-Manual runs work once the secrets exist.
+- **`feed.py`** pulls the two Survey123 feature layers through the ArcGIS REST API into `data/raw/bacteria_latest.csv` and `data/raw/chemistry_latest.csv`, in the export format, adding site longitude and latitude. Credentials are a token or API key, or an ArcGIS username and password. `--check` reports whether the layers are usable without writing anything. Paging, dates and coordinates were checked against a real public ArcGIS Online layer; the council's field names still need checking once there is access.
+- **`publish.sh`** fetches, builds and deploys to Cloudflare Pages; `./publish.sh demo` deploys the April demonstration.
+- **`functions/_middleware.js`** is the password gate, active while the `DASHBOARD_PASSWORD` secret is set.
+- **`.github/workflows/publish.yml`** runs `publish.sh` every Monday once its secrets and the `PUBLISH_ENABLED` variable are set.
 
 ## Likely ranges and the yellow band
 

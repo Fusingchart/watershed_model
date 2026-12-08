@@ -10,3 +10,7 @@ work/
 
 # Static site build output.
 site/
+
+# Local Cloudflare secrets for wrangler pages dev.
+.dev.vars
+.wrangler/

@@ -1,7 +1,10 @@
-# Weekly: pull the Survey123 layers, rebuild the static site, publish it to GitHub Pages.
-# The weekly schedule only runs once the repository variable PUBLISH_ENABLED is "true"
-# (set it after the data owner agrees to publication). Manual runs always work.
-# Needs repository secrets BACTERIA_LAYER_URL and CHEMISTRY_LAYER_URL, plus ARCGIS_TOKEN if the layers are not public.
+# Weekly: pull the Survey123 layers, rebuild the report site, deploy it to Cloudflare Pages.
+# The weekly schedule only runs once the repository variable PUBLISH_ENABLED is "true".
+# Manual runs always work.
+# Repository secrets:
+#   BACTERIA_LAYER_URL, CHEMISTRY_LAYER_URL
+#   ARCGIS_TOKEN, or ARCGIS_USERNAME and ARCGIS_PASSWORD
+#   CLOUDFLARE_API_TOKEN (Pages edit) and CLOUDFLARE_ACCOUNT_ID
 # Raw survey data stays on the runner and is never committed or published.
 name: Weekly site build
 
@@ -12,15 +15,13 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: pages
+  group: publish
   cancel-in-progress: false
 
 jobs:
-  build:
+  publish:
     if: github.event_name == 'workflow_dispatch' || vars.PUBLISH_ENABLED == 'true'
     runs-on: ubuntu-latest
     steps:
@@ -29,28 +30,18 @@ jobs:
         with:
           python-version: '3.12'
           cache: pip
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
       - run: pip install -r requirements.txt
-      - name: Fetch survey data
+      - name: Fetch, build and deploy
         env:
+          PYTHON: python
           BACTERIA_LAYER_URL: ${{ secrets.BACTERIA_LAYER_URL }}
           CHEMISTRY_LAYER_URL: ${{ secrets.CHEMISTRY_LAYER_URL }}
           ARCGIS_TOKEN: ${{ secrets.ARCGIS_TOKEN }}
-        run: python feed.py --out-dir data/raw
-      - name: Build site
-        run: |
-          today=$(date -u +%F)
-          python build_site.py --bacteria data/raw/bacteria_latest.csv --chemistry data/raw/chemistry_latest.csv \
-            --snapshot-date "$today" --as-of "$today" --output site
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: site
-
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
+          ARCGIS_USERNAME: ${{ secrets.ARCGIS_USERNAME }}
+          ARCGIS_PASSWORD: ${{ secrets.ARCGIS_PASSWORD }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: ./publish.sh
