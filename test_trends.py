@@ -1,7 +1,7 @@
 import unittest
 import numpy as np
 import pandas as pd
-from trends import kendall_s, seasonal_kendall, qualifies, bh, season_year
+from trends import kendall_s, seasonal_kendall, qualifies, bh, season_year, trends, network
 
 def table(values_by_season, start=2015):
     return pd.DataFrame([{'season':s, 'year':start+i, 'value':v} for s, vs in values_by_season.items() for i, v in enumerate(vs)])
@@ -28,6 +28,12 @@ class TrendTests(unittest.TestCase):
         self.assertTrue(qualifies(table({s:[1]*5 for s in range(3)}, 2015).assign(year=lambda d:d.year+d.year.sub(2015)//4)))
         self.assertFalse(qualifies(table({s:[1]*5 for s in range(2)})))       # only 2 seasons
         self.assertFalse(qualifies(table({s:[1]*4 for s in range(4)})))       # 4 years, span 3
+    def test_short_export_gives_empty_results(self):
+        data=pd.DataFrame({'site':['a','a'],'date':pd.to_datetime(['2025-01-01','2025-06-01']),'target':['ph','ph'],'value':[7.,7.1],'waterbody':['X','X'],'replicate_rows':[1,1]})
+        sites,anomalies=trends(data)
+        summary,yearly=network(sites,anomalies)
+        self.assertTrue(sites.empty and anomalies.empty and yearly.empty)
+        self.assertEqual(summary,{})
     def test_bh_adjustment(self):
         np.testing.assert_allclose(bh([.01,.04,.03,.2]), [.04,.0533333,.0533333,.2], rtol=1e-5)
 

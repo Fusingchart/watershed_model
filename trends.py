@@ -115,7 +115,7 @@ def trends(data):
             lim = LIMITS.get(target, {})
             over = (g.value > lim.get('max', np.inf)) | (g.value < lim.get('min', -np.inf))
             anomalies.append(pd.DataFrame({'measurement':name, 'site':site, 'year':g.year, 'anomaly':g.value_t-med, 'over_limit':over}))
-    sites = pd.DataFrame(rows)
+    sites = pd.DataFrame(rows, columns=['site','waterbody','measurement','label','first_year','last_year','years','samples','S','p','slope_per_year','slope_unit'])
     main = ~sites.measurement.isin(list(SENSITIVITY))
     sites.loc[main, 'q'] = bh(sites.p[main])
     for alt, primary in SENSITIVITY.items():
@@ -124,7 +124,8 @@ def trends(data):
         sites.loc[sites.measurement.eq(alt), 'q'] = bh(sites.p[family])[sites.measurement[family].eq(alt).to_numpy()]
     # Direction follows the test statistic; with heavily tied data the Sen slope can be exactly zero.
     sites['trend'] = np.where(sites.q >= CLEAR_Q, 'no clear trend', np.where(sites.S > 0, 'up', 'down'))
-    return sites.sort_values(['measurement','site']).reset_index(drop=True), pd.concat(anomalies, ignore_index=True)
+    anomalies = pd.concat(anomalies, ignore_index=True) if anomalies else pd.DataFrame(columns=['measurement','site','year','anomaly','over_limit'])
+    return sites.sort_values(['measurement','site']).reset_index(drop=True), anomalies
 
 
 def network(sites, anomalies):
@@ -140,7 +141,8 @@ def network(sites, anomalies):
                                   readings=('anomaly','size'), sites=('site','nunique')).reset_index()
         if VARIANTS[target][0] not in LIMITS: y['share_over_limit'] = np.nan
         yearly.append(y.assign(measurement=target))
-    return summary, pd.concat(yearly, ignore_index=True)
+    columns = ['year','median_anomaly','share_over_limit','readings','sites','measurement']
+    return summary, pd.concat(yearly, ignore_index=True) if yearly else pd.DataFrame(columns=columns)
 
 
 def main():
