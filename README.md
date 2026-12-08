@@ -10,6 +10,30 @@ Working folder: `/Users/rishabh/watershed_model`.
 
 A local web app over the frozen models. **Forecast** shows every site's predictions for a planned visit date, each with a likely range built to hold 8 in 10 readings, and the reason when a forecast is unavailable. Rows turn red when a forecast is outside the acceptable range in `limits.json` and yellow when there is at least a 30% chance (`_yellow_chance`) that the reading crosses a limit, judged from the same model setup's errors on 2024 data (`results/intervals/REPORT.md`). The default limits are Washington State freshwater criteria (temperature ≤ 16 °C for core summer salmonid habitat; dissolved oxygen ≥ 8.0 mg/L for salmonid spawning, rearing and migration, provisional because 9.5 applies to core summer habitat; pH 6.5–8.5, E. coli ≤ 320 per 100 mL); they are reference values, not approved action levels, so confirm them with the data owner. **Site history** plots a site's measurements against the 2025–April 2026 test forecasts and has a scenario panel: add hypothetical measurements and see the forecast change. **Model results** summarizes each measurement's test result, how often its likely range held, and caveats. It reads `data/raw/` and binds to localhost only, because the exports contain personal details. Forecasts for visits after August 9, 2026 are unavailable until newer exports are loaded (`--bacteria`, `--chemistry`, `--snapshot-date`).
 
+## Weekly report site
+
+`build_site.py` builds a static report for council users in `site/` (gitignored). It has no server and no personal details: only site codes, waterbody names, dates, measurement values and record IDs. Pages:
+
+- **This week:** how old the data is, sites to prioritize (a red or yellow forecast, or more than 60 days since the last sample), and the forecast table with likely ranges.
+- **Recent readings over a limit:** the last 90 days.
+- **Sites:** each site's history in charts, with its forecast.
+- **Data checks:** records the pipeline could not use, and site codes that appear under more than one name.
+- **About:** how the forecasts are made and their limits.
+
+```sh
+.venv/bin/python build_site.py --as-of 2026-04-13   # April exports; open site/index.html
+```
+
+`feed.py` pulls the two Survey123 feature layers through the ArcGIS REST API into `data/raw/bacteria_latest.csv` and `data/raw/chemistry_latest.csv`, in the export format, adding site longitude and latitude. Set `BACTERIA_LAYER_URL`, `CHEMISTRY_LAYER_URL` and, if the layers are not public, `ARCGIS_TOKEN`. It has only been tested against a simulated server; field names, coded values and the UTC time assumption need checking once there is access.
+
+`.github/workflows/publish.yml` runs both steps weekly and publishes the site to GitHub Pages. Nothing runs or publishes until three things are in place:
+
+1. the repository secrets above;
+2. Pages set to deploy from GitHub Actions;
+3. the repository variable `PUBLISH_ENABLED` set to `true`, after the data owner agrees to publication.
+
+Manual runs work once the secrets exist.
+
 ## Likely ranges and the yellow band
 
 `results/intervals/REPORT.md`: ranges come from each frozen setup refit on data before 2024 and scored on 2024. On the 2025–April 2026 test samples they held 78% of temperature readings and 81% of oxygen readings, against an 80% target. E. coli held 73%, pH 90% and salinity 42%. Yellow now needs a 30% chance of crossing a limit. On April 20 that cuts yellow forecasts from 13 to 5, mostly E. coli, and flagged sites from 19 to 12 of 48. Rebuild with `.venv/bin/python intervals.py`.
